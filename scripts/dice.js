@@ -103,22 +103,26 @@ const dice = (() => {
     if (!ctx) return;
     host.classList.add('faceted');
     const target = faces.find(f => f.value === result);
-    const still = () => document.documentElement.classList.contains('static') ||
-      mobile.matches || reduced.matches || document.hidden;
-    if (still()) {
+    const light = mobile.matches;
+    if (light && canvas.width > 320) canvas.width = canvas.height = 320;
+    if (quiet()) {
       render(ctx, target, 0, 0, 0);
       return;
     }
     const finished = new Promise(resolve => {
       const start = performance.now();
+      // A rolagem curta do celular desenha no máximo 15 quadros, só após um toque.
+      let last = -Infinity;
       function tick(time) {
         if (!host.isConnected || !modal.open) return resolve();
-        const t = still() ? 1 : Math.max(0, Math.min(1, (time - start) / 820));
+        const t = quiet() ? 1 : Math.max(0, Math.min(1, (time - start) / (light ? 460 : 820)));
+        if (light && t < 1 && time - last < 32) return requestAnimationFrame(tick);
+        last = time;
         const bounce = t < .58 ? 24 * Math.sin(Math.PI * t / .58) :
           t < .87 ? 8 * Math.sin(Math.PI * (t - .58) / .29) : 1.7 * Math.sin(Math.PI * (t - .87) / .13);
         const rest = (1 - t) ** 2;
-        render(ctx, target, rest, bounce, -13 * rest);
-        host.style.setProperty('--shadow', String(.88 - bounce / 43));
+        render(ctx, target, rest * (light ? .51 : 1), bounce * (light ? .66 : 1), -13 * rest);
+        if (!light) host.style.setProperty('--shadow', String(.88 - bounce / 43));
         if (t < 1) requestAnimationFrame(tick);
         else resolve();
       }

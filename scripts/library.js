@@ -228,7 +228,7 @@ const library = (() => {
         <p class="clue"><strong>Pista para o mestre</strong> ${clue}</p>
         <a href="#aventura/${region}" class="text-link">${a.title} ${icon('arrow')}</a>
       </div>`;
-    animateOnce(specimen, [{ opacity: .42 }, { opacity: 1 }], 280);
+    animateOnce(mobile.matches ? $('figure', specimen) : specimen, [{ opacity: .42 }, { opacity: 1 }], 280);
   }
 
   function showCreature(region) {
@@ -268,13 +268,17 @@ const library = (() => {
     if (next === 'bestiario') drawCreature();
     if (next === 'oficina') showRoom(room);
     if (leaf.closest('.near')) requestArt(leaf);
-    if (turn) {
+    if (turn && !mobile.matches && !quiet()) {
       leaf.classList.remove('turning');
       void leaf.offsetWidth;
       leaf.classList.add('turning');
       leaf.addEventListener('animationend', () => leaf.classList.remove('turning'), { once: true });
     }
-    if (focus || turn) animateOnce(leaf, [
+    if ((focus || turn) && mobile.matches) {
+      animateOnce($('#page-title'), [
+        { opacity: .6, transform: 'translateX(7px)' }, { opacity: 1, transform: 'none' },
+      ], 220);
+    } else if (focus || turn) animateOnce(leaf, [
       { opacity: .72, transform: turn ? 'perspective(1450px) rotateY(-13deg)' : 'none' },
       { opacity: 1, transform: 'none' },
     ], turn ? 380 : 250);

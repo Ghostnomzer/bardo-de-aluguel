@@ -343,6 +343,7 @@ footer .text-link { min-height: 44px }
   .landscape img { object-position: center 82% }
   .veil { background: linear-gradient(#0c0d166e, #18100cca 33%, #0f12204a 56%, transparent 67%, transparent 80%, #120c0ac9) }
   .day .veil { background: linear-gradient(#10172685, #0d182dd9 35%, #0d1b3140 60%, transparent 80%, #17110ace) }
+  .hero-copy { width: min(100%, 24rem); min-width: 0 }
   .hero-copy::before { inset-inline: 0 }
   .crest { margin-bottom: 1.1rem; gap: .75rem }
   .crest svg:not(.icon) { width: 90px }
@@ -371,7 +372,8 @@ footer .text-link { min-height: 44px }
     content: ""; position: absolute; inset: 0; background: var(--foot) center bottom / 100% auto no-repeat;
     mask-image: linear-gradient(to top, black 0 23%,transparent 48%);
   }
-  .tavern.near { --foot: url('../assets/art/taverna-vertical.webp') }
+  .tavern.near { --foot: url('../assets/art/taverna-vertical.webp'); --notice-art: var(--foot) }
+  .tavern.near .notice::before { background-position: center 88% }
   .story.near { --foot: url('../assets/art/mesa-vertical.webp') }
   .story .scene { background: #47250f }
   .story .scene::after { filter: brightness(.91) }

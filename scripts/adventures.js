@@ -51,8 +51,7 @@ const catalog = (() => {
 
   function move(index, smooth = true) {
     const next = (index + lastPage + 1) % (lastPage + 1);
-    track.scrollTo({ left: next * step(), behavior: smooth && !reduced.matches && !mobile.matches &&
-      !document.documentElement.classList.contains('static') ? 'smooth' : 'instant' });
+    track.scrollTo({ left: next * step(), behavior: smooth && !quiet() ? 'smooth' : 'instant' });
   }
 
   function measure() {
@@ -92,6 +91,9 @@ const catalog = (() => {
     }
   });
 
+  swipeArt(panel,
+    y => y < $('.region-bg:last-child', panel)?.getBoundingClientRect().bottom,
+    delta => $(delta > 0 ? '#following' : '#former').click());
   $('#journey-pages').innerHTML = indicators(adventures, true);
   function open(a, origin) {
     const idx = adventures.indexOf(a);
@@ -124,7 +126,9 @@ const catalog = (() => {
     img.alt = '';
     layer.append(img);
     layer.insertAdjacentHTML('beforeend', '<div class="fx ambient"><i></i><i></i><i></i><i></i></div>');
+    if (scene.lastElementChild) paintedDetails.unobserve(scene.lastElementChild);
     scene.append(layer);
+    paintedDetails.observe(layer);
     img.decode().catch(() => { img.src = 'assets/art/' + a.id + '-mini.webp'; }).then(() => {
       if (scene.lastElementChild !== layer) return;
       layer.classList.add('ready');
@@ -177,7 +181,7 @@ const catalog = (() => {
         download('roteiro-' + a.id + '.txt', 'text/plain;charset=utf-8', body);
       });
     });
-    animateOnce(copy, [{ opacity: .2 }, { opacity: 1 }], 350);
+    if (!mobile.matches) animateOnce(copy, [{ opacity: .2 }, { opacity: 1 }], 350);
     window.scrollTo(0, 0);
     panel.focus({ preventScroll: true });
   }
@@ -186,7 +190,9 @@ const catalog = (() => {
     if (!current) return null;
     home.hidden = false;
     panel.hidden = true;
-    $('.world').replaceChildren();
+    const scene = $('.world');
+    if (scene.lastElementChild) paintedDetails.unobserve(scene.lastElementChild);
+    scene.replaceChildren();
     document.title = originalTitle;
     const index = adventures.indexOf(current);
     current = null;

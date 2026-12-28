@@ -3,6 +3,11 @@
   background: linear-gradient(180deg,#1c1014e8,#22151cda 33%,#190e0bd9),url('../assets/art/taverna.webp') center/cover;
 }
 .events.near::before { opacity: .07 }
+@media(max-width: 760px) {
+  .events.near {
+    background: linear-gradient(180deg,#1c1014e8,#22151cda 33%,#190e0bd9),url('../assets/art/taverna-vertical.webp') center/cover;
+  }
+}
 .events h2, .events .lead { text-shadow: 0 1px 7px #090406 }
 .events .flourish { color: #f6d592 }
 .events .planner { box-shadow: 0 12px 33px #0e0606d1, inset 0 0 35px #7b41217c, inset 0 0 0 2px #ad7837 }
