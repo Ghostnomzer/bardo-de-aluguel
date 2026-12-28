@@ -256,10 +256,15 @@ test('mapa, sete rotas, atalhos e retorno ao destino selecionado', async t => {
     assert.equal(await pin.getAttribute('aria-pressed'), 'true');
     assert.equal(new URL(page.url()).hash, '#mapa/' + region);
     assert.equal(await page.locator('#destination a').getAttribute('href'), '#aventura/' + region);
-    await page.locator('#destination img').evaluate(img => img.decode());
+    const preview = await page.locator('#destination img').evaluate(async img => {
+      await img.decode();
+      return [img.loading, img.naturalWidth, new URL(img.currentSrc).pathname.split('/').pop()];
+    });
+    assert.deepEqual(preview, ['eager', 760, region + '-mini.webp']);
     paths.add(await page.locator('.track-ink').getAttribute('d'));
   }
   assert.equal(paths.size, 7);
+  assert.equal(await page.locator('#cards img[loading="lazy"]').count(), 7);
   await page.locator('.pin[aria-pressed=true]').press('ArrowRight');
   assert.equal(await page.evaluate(() => document.activeElement.dataset.region), 'floresta');
   await page.click('.pin[data-region="forja"]');

@@ -37,6 +37,8 @@ const atlas = (() => {
       const card = $('#cards [data-region="' + item.id + '"]').cloneNode(true);
       card.className = 'destination-card';
       const image = $('img', card);
+      // O recorte escolhido deve carregar mesmo quando a carta fica abaixo do mapa.
+      image.loading = 'eager';
       if (image.dataset.src) {
         image.src = image.dataset.src;
         delete image.dataset.src;
