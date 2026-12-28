@@ -1,1 +1,0 @@
-# bardo-de-aluguel
