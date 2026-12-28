@@ -93,12 +93,17 @@ const catalog = (() => {
   });
 
   $('#journey-pages').innerHTML = indicators(adventures, true);
-  function open(a) {
+  function open(a, origin) {
     const idx = adventures.indexOf(a);
     current = a;
     home.hidden = true;
     panel.hidden = false;
     panel.dataset.region = a.id;
+    const back = $('.back', panel);
+    const fromMap = origin === 'mapa';
+    const fromBook = origin === 'bestiario';
+    back.href = fromMap ? '#mapa/' + a.id : fromBook ? '#bestiario/' + a.id : '#aventuras';
+    back.innerHTML = icon('left') + (fromMap ? 'Voltar ao mapa' : fromBook ? 'Voltar ao bestiário' : 'Todas as aventuras');
     document.title = a.title + ' — Bardo de Aluguel';
     $('#former').href = route(adventures.at(idx - 1));
     $('#following').href = route(adventures[(idx + 1) % adventures.length]);
@@ -110,6 +115,7 @@ const catalog = (() => {
     const scene = $('.world');
     const layer = document.createElement('div');
     layer.className = 'region-bg';
+    layer.dataset.region = a.id;
     const img = new Image();
     img.src = 'assets/art/' + a.id + '.webp';
     img.alt = '';
@@ -133,8 +139,24 @@ const catalog = (() => {
       <div class="journey-actions">
         <button class="btn primary" id="plan-quest" aria-haspopup="dialog">${icon('calendar')}Planejar sessão</button>
         <button class="btn" id="read-quest" aria-haspopup="dialog">${icon('book')}Roteiro do mestre</button>
+      </div>
+      <div class="journey-links">
+        <a href="#mapa/${a.id}">${icon('map')}Ver no mapa</a>
+        <a href="#bestiario/${a.id}">${icon('eye')}Bestiário</a>
+        <button id="share-quest">${icon('copy')}Copiar link</button>
       </div>`;
-    $('#plan-quest').addEventListener('click', () => planner.edit({ title: a.title }));
+    $('#plan-quest').addEventListener('click', () => planner.edit({ title: a.title, hours: parseInt(a.length, 10) }));
+    $('#share-quest').addEventListener('click', async () => {
+      const url = questAddress(a);
+      try {
+        await navigator.clipboard.writeText(url);
+        notify('Link da aventura copiado.');
+      } catch {
+        openDialog(`<h2 id="dialog-title">Compartilhar aventura</h2>
+          <label>Copie o link de ${a.title}<input id="share-url" value="${url}" readonly></label>`);
+        $('#share-url').select();
+      }
+    });
     $('#read-quest').addEventListener('click', () => {
       openDialog(`
         <h2 id="dialog-title">${a.title}</h2>
@@ -165,8 +187,10 @@ const catalog = (() => {
     document.title = originalTitle;
     const index = adventures.indexOf(current);
     current = null;
-    measure();
-    if (index < start || index >= start + cards.length - lastPage) move(Math.min(index, lastPage), false);
+    if (track.clientWidth) {
+      measure();
+      if (index < start || index >= start + cards.length - lastPage) move(Math.min(index, lastPage), false);
+    }
     return cards[index];
   }
 

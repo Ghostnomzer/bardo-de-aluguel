@@ -56,6 +56,16 @@ reduced.addEventListener('change', setMotion);
 mobile.addEventListener('change', setMotion);
 setMotion();
 
+const eye = $('.dragon-eye');
+eye.addEventListener('pointermove', event => {
+  if (event.pointerType !== 'mouse' || root.classList.contains('static')) return;
+  const bounds = eye.getBoundingClientRect();
+  const x = (event.clientX - bounds.left) / bounds.width - .5;
+  const y = (event.clientY - bounds.top) / bounds.height - .5;
+  eye.style.setProperty('--glint', (x + y) * 5 + 'px ' + (y - x) * 5 + 'px');
+});
+eye.addEventListener('pointerleave', () => eye.style.removeProperty('--glint'));
+
 function setDay(day) {
   const stage = $('.hero-stage');
   if (day && !$('.daylight')) {
@@ -81,19 +91,19 @@ $$('[data-light]').forEach(btn => {
   btn.onclick = () => setDay(btn.dataset.light === 'day');
 });
 
-// As cenas maiores são solicitadas pouco antes de entrarem na tela.
+// As cenas maiores só entram na fila ao aproximar-se de cada região.
+function prepare(section) {
+  section.classList.add('near');
+  requestArt(section);
+}
 const preload = new IntersectionObserver(entries => {
   for (const { target, isIntersecting } of entries) {
     if (!isIntersecting) continue;
-    target.classList.add('near');
-    $$('img[data-src]', target).forEach(img => {
-      img.src = img.dataset.src;
-      delete img.dataset.src;
-    });
+    prepare(target);
     preload.unobserve(target);
   }
-}, { rootMargin: '480px 0px' });
-sections.slice(1).forEach(section => preload.observe(section));
+}, { rootMargin: '200px 0px' });
+sections.forEach(section => preload.observe(section));
 
 // Só a seção ativa mantém o movimento ambiente.
 const visible = new IntersectionObserver(entries => {
@@ -106,19 +116,19 @@ const visible = new IntersectionObserver(entries => {
 
 const rollHistory = [];
 let rolling = false;
-function roll() {
+function roll(context) {
   if (rolling) return;
   if (!modal.open) {
     openDialog(`
       <img class="dice-art" src="assets/art/familiar.webp" alt="O gato da taverna espreita um dado vermelho.">
       <div class="dice-panel">
         <div class="die" aria-hidden="true">${icon('d20')}<strong>?</strong></div>
-        <h2 id="dialog-title">Dado da taverna</h2>
+        <h2 id="dialog-title">${context === 'travessia' ? 'Travessia de Lia' : 'Dado da taverna'}</h2>
         <p role="status" id="result"></p>
         <button class="btn primary" id="roll-again">${icon('d20')}Rolar de novo</button>
         <div id="rolls"></div>
       </div>`, false);
-    $('#roll-again').onclick = roll;
+    $('#roll-again').onclick = () => roll(context);
   }
   const die = $('.die');
   const value = 1 + Math.floor(Math.random() * 20);
@@ -137,7 +147,8 @@ function roll() {
     rollHistory.unshift(value);
     if (rollHistory.length > 6) rollHistory.pop();
     $('.die strong').textContent = value;
-    $('#result').textContent = value === 20 ? '20! O gato da sorte aprova.' :
+    $('#result').textContent = context === 'travessia' ? 'Saiu ' + value + '. ' + library.recordRoll(value) :
+      value === 20 ? '20! O gato da sorte aprova.' :
       value === 1 ? '1! O gato jurou que não encostou.' : 'Você tirou ' + value + ' no d20.';
     $('#rolls').textContent = rollHistory.length > 1 ? 'Anteriores · ' + rollHistory.slice(1).join('  ·  ') : '';
   }
@@ -146,8 +157,52 @@ function roll() {
 }
 modal.addEventListener('close', () => { rolling = false; });
 document.addEventListener('click', event => {
-  if (event.target.closest('[data-roll]')) roll();
+  const button = event.target.closest('[data-roll]');
+  if (button) roll(button.dataset.roll);
 });
+
+function openArchive(initialYear = '') {
+  const normalize = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  openDialog(`
+    <h2 id="dialog-title">Acervo do Bardo</h2>
+    <p class="archive-info">Publicações do Instagram de 2020 a 2024. Datas, preços e condições são da época de cada postagem.</p>
+    <div class="archive-filters">
+      <label>Buscar no acervo
+        <input type="search" id="archive-query" placeholder="Ex. masmorras ou 2022" autocomplete="off">
+      </label>
+      <label>Ano<select id="archive-year">
+        <option value="">Todos</option>
+        ${archive.map(([year]) => `<option${year === initialYear ? ' selected' : ''}>${year}</option>`).join('')}
+      </select></label>
+    </div>
+    <p id="archive-count" role="status"></p>
+    <ol class="archive-list"></ol>
+    <button id="reset-search" class="text-link" hidden>Limpar filtros</button>`);
+  const query = $('#archive-query');
+  const year = $('#archive-year');
+  const clear = $('#reset-search');
+  function search() {
+    const words = normalize(query.value.trim()).split(/\s+/);
+    const matches = posts.filter(([date, name]) => date.endsWith(year.value) &&
+      words.every(word => normalize(name + ' ' + date).includes(word)));
+    $('#archive-count').textContent = matches.length === 0 ? 'Nenhuma publicação encontrada. Tente outro nome ou ano.' :
+      matches.length === 1 ? '1 publicação encontrada' : matches.length + ' publicações encontradas';
+    $('.archive-list').innerHTML = matches.map(([date, name, post]) => `
+      <li><a target="_blank" rel="noopener noreferrer" href="https://www.instagram.com/p/${post}/">
+        <span><small>${date}</small>${name}</span> ${icon('external')}
+      </a></li>`).join('');
+    clear.hidden = !!matches.length;
+  }
+  query.addEventListener('input', search);
+  year.addEventListener('change', search);
+  clear.onclick = () => {
+    query.value = year.value = '';
+    search();
+    query.focus();
+  };
+  search();
+}
+$('#search-archive').onclick = () => openArchive();
 
 function showYear(index) {
   const [year, title, body] = archive[index];
@@ -155,15 +210,7 @@ function showYear(index) {
   const note = $('#year-note');
   note.innerHTML = `<h3>${title}</h3><p>${body}</p>
     <button class="text-link" aria-haspopup="dialog">Ver ${list.length} publicações de ${year} ${icon('arrow')}</button>`;
-  $('button', note).onclick = () => openDialog(`
-    <h2 id="dialog-title">Acervo de ${year}</h2>
-    <p class="archive-info">Publicações históricas do Instagram. Datas, preços e condições pertencem à época de cada postagem.</p>
-    <ol class="archive-list">
-      ${list.map(([date, name, post]) => `
-        <li><a target="_blank" rel="noopener noreferrer" href="https://www.instagram.com/p/${post}/">
-          <span><small>${date}</small>${name}</span> ${icon('external')}
-        </a></li>`).join('')}
-    </ol>`);
+  $('button', note).onclick = () => openArchive(year);
   $$('#years button').forEach((btn, i) => btn.setAttribute('aria-pressed', String(i === index)));
   reveal(note, 300);
 }
@@ -210,15 +257,27 @@ function route(hash, init = false) {
   if (header.classList.contains('expanded')) setMenu(false);
   const entry = adventures.find(item => hash === '#aventura/' + item.id);
   if (entry) {
-    catalog.open(entry);
+    catalog.open(entry, history.state?.origin);
   } else {
+    const [view, region] = hash.split('/');
+    const useMap = view === '#mapa';
+    const showCreature = view === '#bestiario';
+    if (useMap || view === '#aventuras') atlas.view(useMap, region);
     const previousCard = catalog.close();
-    const target = sections.find(el => '#' + el.id === hash) || hero;
+    const target = useMap ? $('#aventuras') : showCreature ? $('#biblioteca') :
+      sections.find(el => '#' + el.id === hash) || hero;
+    if (showCreature) library.showCreature(region);
+    prepare(target);
     if (hash || !init) {
-      target.scrollIntoView({ block: 'start' });
-      const focus = previousCard && target.id === 'aventuras' ? previousCard : target;
+      const stop = showCreature ? $('.grimoire') : target;
+      stop.scrollIntoView({ block: 'start' });
+      let focus = target;
+      if (showCreature) focus = $('#leaf');
+      if (previousCard && target.id === 'aventuras') {
+        focus = useMap ? $('.pin[aria-pressed="true"]') : previousCard;
+      }
       focus.focus({ preventScroll: true });
-      if (!init) animateOnce(target, [{ opacity: .52 }, { opacity: 1 }], 370);
+      if (!init) animateOnce(stop, [{ opacity: .52 }, { opacity: 1 }], 370);
     }
   }
   syncPosition();
@@ -228,13 +287,26 @@ document.addEventListener('click', event => {
   if (!anchor || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey ||
     event.altKey || event.button !== 0 || anchor.hash === '#conteudo') return;
   event.preventDefault();
-  if (location.hash !== anchor.hash) history.pushState(null, '', anchor.hash);
+  if (location.hash !== anchor.hash) {
+    let origin = null;
+    if (anchor.hash.startsWith('#aventura/')) {
+      if (anchor.closest('#atlas-map')) origin = 'mapa';
+      else if (anchor.closest('.beasts')) origin = 'bestiario';
+      else if (anchor.closest('#journey')) origin = history.state?.origin;
+    }
+    history.pushState({ origin }, '', anchor.hash);
+  }
   route(anchor.hash);
 });
 history.scrollRestoration = 'manual';
 window.addEventListener('popstate', () => route(location.hash));
 route(location.hash, true);
 document.fonts.ready.then(() => {
-  if (location.hash && !window.scrollY) route(location.hash, true);
-  else syncPosition();
+  if (root.classList.contains('opening-route')) {
+    const active = document.activeElement;
+    if (active === $('#leaf')) $('.grimoire').scrollIntoView();
+    else if (sections.includes(active)) active.scrollIntoView();
+    root.classList.remove('opening-route');
+  }
+  syncPosition();
 });

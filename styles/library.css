@@ -1,4 +1,4 @@
-.library.near { background: radial-gradient(ellipse at 50% 20%, #42301e94, #110b07e8), linear-gradient(#1a100aca,#1c100a9c), url('../assets/art/mesa.webp') center/cover }
+.library.near { background: radial-gradient(ellipse at 50% 20%, #42301e94, #110b07e8), linear-gradient(#1a100aca,#1c100a9c), url('../assets/art/mesa-mini.webp') center/cover }
 .library .wrap { max-width: 1110px }
 .grimoire {
   text-align: left; display: grid; grid-template-columns: 24% 1fr;
@@ -30,8 +30,8 @@
   position: absolute; left: 22%; top: 30%; transition: translate .28s;
 }
 @media(hover:hover) and (pointer:fine) {
-  .dragon-eye:hover span::before { transform: rotate(-45deg) scaleX(.56) }
-  .dragon-eye:hover span::after { translate: 3px -2px }
+  html:not(.static) .dragon-eye:hover span::before { transform: rotate(-45deg) scaleX(.56) }
+  html:not(.static) .dragon-eye:hover span::after { translate: var(--glint, 0 0) }
 }
 .chapters { width: 100%; display: flex; flex-direction: column; gap: .25rem }
 .chapters button {
@@ -69,9 +69,13 @@
 .portrait:hover img { box-shadow: 0 4px 18px #8f5c2b88 }
 .portrait figcaption { text-align: center; margin-top: .5rem; font-style: italic; font-size: 1.03rem }
 .lesson blockquote { font-style: italic; margin: 1rem 0; border-left: 2px solid #9a6b36; color: #673622; padding-left: 1rem }
+#lesson-result:not(:empty) { margin-top: .25rem; font-style: italic; color: #553121 }
 .lesson-actions { gap: 1rem; display: flex; margin-top: 1.5rem; align-items: center }
 .lesson-actions span { margin-left: auto; font-size: 1rem }
 .leaf .btn { font-size: 1.03rem; min-height: 46px; padding-inline: 1rem }
+.sheet-seal { position: absolute; top: 0; left: 50%; translate: -50% -30% }
+.leaf[data-view="ficha"] { padding-top: 3.45rem; --trim: #67352c }
+.leaf[data-view="ficha"] h3 { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em }
 #character { position: relative }
 #character::before {
   content: ""; position: absolute; inset: 0; z-index: -1;
@@ -79,22 +83,61 @@
   background-size: 22px 22px;
 }
 #character input, #character textarea { border: 0; border-bottom: 1px solid #5c3b26; background: #fff5dc7a }
+#character ::placeholder { font-style: italic }
 ::placeholder { color: #66533d; opacity: 1 }
 #clear-hero { margin-left: auto }
+#print-sheet { display: none }
+@media print {
+  body:has(> #print-sheet) { background: white; color: #2d231b; font: 12pt/1.45 var(--body) }
+  body:has(> #print-sheet) > :not(#print-sheet) { display: none !important }
+  #print-sheet { display: block; margin: 6mm; border-top: 4px double #785333 }
+  #print-sheet header { display: flex; align-items: center; gap: 6mm; padding: 6mm 0; border-bottom: 1px solid #785333 }
+  #print-sheet strong { font: 650 12pt var(--title); color: #703428 }
+  #print-sheet h2 { font-size: 21pt }
+  #print-sheet dl { margin: 3mm 0 }
+  #print-sheet dl > div { break-inside: avoid; padding: 4mm 0; border-bottom: 1px solid #97775a }
+  #print-sheet dl > :last-child { break-inside: auto }
+  #print-sheet dt { font: 700 12pt var(--title); color: #703428; break-after: avoid }
+  #print-sheet dd { min-height: 10mm; margin-top: 1mm; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13pt }
+  #print-sheet dl > :last-child dd { min-height: 35mm }
+}
 .leaf .privacy { font-size: 1rem }
 .workshop { display: grid; grid-template-columns: 45% 1fr; gap: 5%; align-items: center; margin: 1.5rem 0 .75rem }
 .floor { color: #644728a8; position: relative; width: 100%; max-width: 320px; margin: auto }
 .floor button { position: absolute; translate: -50% -50%; width: 40px; height: 40px; border-radius: 50%; border: 1px solid #623421; color: #512820; background: #f7e5c1; font-weight: 700 }
 .floor button[aria-pressed=true] { background: var(--wine); color: #fff0c1 }
 #room-note { padding: 1.2rem; background: #ac793117; border: 1px solid #9966337a }
-.beasts-intro { margin-bottom: 1.4rem }
-.beasts details { border-block-start: 1px solid #7354317a }
-.beasts summary { display: flex; justify-content: space-between; align-items: center; font: 700 1.1rem var(--title); padding: .9rem .2rem; color: #582e20 }
-.beasts summary::-webkit-details-marker { display: none }
-.beasts details[open] summary .icon { transform: rotate(180deg) }
-.beasts details>div { display: flow-root; padding-bottom: .8rem }
-.beasts img { width: 33%; height: auto; float: right; margin: 0 0 1rem 1.2rem; border: 3px double #815536 }
-.beasts p+p { margin-top: .65rem }
+.grimoire { scroll-margin-top: 12px }
+.leaf[data-view=bestiario] { --trim: #503020 }
+.specimens {
+  display: flex; justify-content: center; align-items: center; gap: clamp(.45rem, 1.2vw, 1rem);
+  margin: -.35rem 0 1.5rem; padding: 0 0 1.3rem;
+  border-bottom: 1px solid #72472861;
+}
+.specimens button {
+  width: 46px; height: 46px; display: grid; place-items: center;
+  color: #664122; border: 1px solid #85502688; border-radius: 50%; background: #fef5d955;
+  box-shadow: inset 0 0 0 2px #fce5bf80; transition: background-color .25s;
+}
+.specimens button:hover { background-color: #f7d99c }
+.specimens button[aria-pressed=true] {
+  background-color: #522619; color: #ffe29b;
+  box-shadow: inset 0 0 0 2px #522619, inset 0 0 0 3px #e5bc6e,0 2px 5px #52261966;
+}
+#specimen {
+  display: grid; grid-template-columns: minmax(0, .89fr) minmax(0,1.11fr); align-items: center;
+  gap: clamp(18px, 2vw, 32px); min-height: 310px;
+}
+#specimen img {
+  width: 100%; height: auto; mix-blend-mode: multiply; filter: contrast(1.085);
+  mask-image: linear-gradient(transparent,#000 3% 97%,transparent), linear-gradient(90deg,transparent,#000 3% 97%,transparent);
+  mask-composite: intersect;
+}
+#specimen figcaption { font-size: 1rem; font-style: italic; text-align: center; margin-top: .75rem; color: #60381c }
+.field-notes h4 { font-size: clamp(1.25rem,1.8vw,1.55rem); color: var(--tint); margin-bottom: .7rem }
+.field-notes .clue { margin-top: 1rem; padding-left: .95rem; border-left: 2px solid var(--region); font-size: 1.1rem }
+.clue strong { display: block; color: var(--tint); margin-bottom: .16rem }
+.field-notes .text-link { color: var(--tint); margin-top: .8rem; text-align: left }
 @media(max-width: 1000px) {
   .grimoire { grid-template-columns: 1fr; padding: .8rem }
   .binding { flex-direction: row; padding: .5rem; gap: .75rem }
@@ -118,7 +161,14 @@
   .lesson-actions .text-link { font-size: 1rem }
   #clear-hero { margin-left: 0 }
   #room-note { margin-top: 1.2rem }
-  .beasts img { width: 100%; float: none; margin: 0 0 1rem }
+  .specimens { gap: 0; justify-content: space-between; padding-bottom: 1rem; margin: 0 -.25rem .7rem }
+  .specimens button { max-width: 13.2%; height: auto; aspect-ratio: 1; padding: 0 }
+  .specimens .icon { width: 60%; height: 60% }
+  #specimen { grid-template-columns: 1fr; gap: 1.2rem }
+  #specimen img { width: min(62vw, 235px); margin-inline: auto }
+  #specimen figcaption { margin-top: .4rem }
+  .field-notes h4 { text-align: center }
+  .field-notes .text-link { margin-right: 1.25rem }
 }
 @media(max-width: 480px) {
   .lesson-actions span { position:absolute; height:1px; overflow:hidden; width:1px; clip-path:inset(50%) }

@@ -1,0 +1,132 @@
+/* Alternar a estante e a cartografia sem trocar de página. */
+.atlas-modes {
+  display: flex; align-items: center; justify-content: center; margin: 1.15rem auto 0;
+  font-size: 1.12rem; line-height: 1.2; font-weight: 600; color: #f0dfbd; gap: .45rem;
+}
+.atlas-modes::before {
+  content: ""; width: 1px; height: 22px; background: #b19260a8; order: 1;
+}
+.atlas-modes a {
+  position: relative; display: inline-flex; align-items: center; gap: .5rem;
+  padding: .65rem 1rem; min-height: 44px;
+}
+.atlas-modes a:last-child { order: 2 }
+.atlas-modes a:hover, .atlas-modes [aria-current] { color: #ffdb83 }
+.atlas-modes [aria-current]::after {
+  content: ""; position: absolute; inset: auto 5px 0; height: 2px;
+  background: linear-gradient(90deg, transparent, #e9cb72 24% 76%, transparent);
+}
+.atlas-modes .icon { width: 1.16em }
+.atlas .gallery { margin-top: .85rem }
+#atlas-map {
+  display: grid; grid-template-columns: minmax(0, 2fr) minmax(310px, 1fr);
+  gap: clamp(14px, 1.7vw, 26px); margin: 1.95rem auto .7rem; text-align: left;
+}
+.chart {
+  position: relative; isolation: isolate;
+  background: #c69a5b url('../assets/art/mapa.webp') center/100% 100%;
+  border: 4px solid #654224; outline: 1px solid #c29a5c;
+  box-shadow: 0 9px 25px #08040185, inset 0 0 0 2px #3c2418, inset 0 0 0 6px #ffde9766,
+    inset 0 0 0 7px #5e341c, inset 0 0 45px #4d210bc4;
+}
+.chart::before {
+  content: ""; pointer-events: none; position: absolute; inset: 0;
+  background: radial-gradient(ellipse at center, #fad69526, #8c451900 66%, #65310c3d);
+}
+.chart > svg { width: 100%; height: 100%; position: absolute; pointer-events: none; fill: none }
+.chart path { vector-effect: non-scaling-stroke; stroke-linecap: round }
+.track-shadow { stroke: #fff0b8a6; stroke-width: 6 }
+.track-ink { stroke: #8b2011; stroke-width: 3; stroke-dasharray: 1 }
+.origin, .pin {
+  position: absolute; display: grid; place-items: center; width: 47px; height: 47px;
+  translate: -50% -50%; border-radius: 50%; background: var(--tint, #56251e);
+  color: #ffe3a1; border: 2px solid #ffe3a1;
+  box-shadow: 0 0 0 2px #542f16, inset 0 0 0 3px #140a0659, 0 4px 7px 2px #45200787;
+}
+.origin {
+  top: 47.8%; left: 42.3%; height: 33px; width: 33px;
+  background: #ffdda1; color: #54240d; font-size: 1rem; pointer-events: none;
+}
+.pin .icon { width: 55%; height: 55%; stroke-width: 1.5 }
+.pin span {
+  position: absolute; top: calc(100% - 2px); white-space: nowrap;
+  font-size: 1rem; font-weight: 600; line-height: 1.2; color: #fff1d0;
+  padding: .22rem .72rem .28rem; background: #2d1b0f;
+  border: 1px solid #f6d68f; box-shadow: 0 2px 6px #3c1b128c;
+}
+.pin:is(:hover,:focus-visible) { border-color: white }
+.pin[aria-pressed="true"] {
+  background: #ffdb7a; color: #391803; border-color: #fff2bf;
+  box-shadow: 0 0 0 2px #70270d, 0 0 0 6px #ffefae, 0 0 16px 10px #fff2a6ac, inset 0 0 9px #a35318;
+}
+.pin[aria-pressed="true"] span { background: #6b261e; border-color: #ffe6a2; color: #fff5c8 }
+.pin:focus-visible { outline: 3px solid #261207; outline-offset: 8px }
+#destination { min-width: 0; display: flex }
+.destination-card {
+  display: flex; flex-direction: column; width: 100%; min-height: 100%; background: var(--region);
+  border: 1px solid #c9a35e; box-shadow: 0 8px 20px #0803015c; padding: 3px;
+}
+.destination-card:hover .text-link { text-decoration: underline; text-underline-offset: .25em }
+@media(min-width: 1001px) {
+  .chart { min-height: clamp(440px, 36vw, 524px) }
+}
+@media(max-width: 1100px) {
+  .atlas:has(#atlas-map:not([hidden])) .wrap { width: min(calc(100% - var(--edge) * 2), 978px) }
+}
+@media(max-width: 1000px) {
+  #atlas-map { grid-template-columns: 1fr; max-width: 690px; gap: 1.3rem }
+  .chart { height: clamp(345px, 61vw, 452px) }
+  .destination-card { flex-direction: row }
+  .destination-card .painting { width: 36%; aspect-ratio: auto }
+  .destination-card .synopsis { border: 0; padding: 1.65rem 1.25rem }
+  .destination-card .synopsis p { margin-bottom: .7rem }
+  .destination-card .synopsis .facts { border: none; padding: 0 }
+  .destination-card .text-link { margin-top: .25rem }
+}
+@media(max-width: 760px) {
+  .atlas-modes { margin-top: .65rem; font-size: 1.06rem; gap: .12rem }
+  .atlas-modes a { padding-inline: .65rem; gap: .4rem }
+  #atlas-map { margin: 1.25rem auto .35rem; gap: 1rem }
+  .atlas:has(#atlas-map:not([hidden])) .wrap { max-width: 565px }
+  .chart { height: clamp(336px, 85vw, 418px) }
+  .pin { width: 40px; height: 40px }
+  .pin span { font-size: .95rem; padding: .14rem .38rem .2rem }
+  .origin { height: 28px; width: 28px; font-size: .86rem }
+  .destination-card .synopsis { --corner: 25px; padding: 1.5rem 1.05rem 1.13rem }
+  .destination-card .synopsis h3 { font-size: 1.18rem }
+  .destination-card .synopsis .facts { font-size: 1rem; gap: .45rem .9rem }
+}
+@media(max-width: 540px) {
+  .chart { background-size: cover; background-position: 56% center }
+  .destination-card .synopsis p, .destination-card .region { display: none }
+  .destination-card .painting { width: 29% }
+  .destination-card img { object-position: 64% center }
+  .destination-card .synopsis { --corner: 20px; --inset: 6px; padding-top: 1.8rem }
+  .destination-card .synopsis h3 { font-size: 1.1rem; color: color-mix(in srgb,var(--tint),#130a04 22%) }
+  .destination-card .text-link { font-size: 1rem }
+}
+@media(max-width: 370px) {
+  .pin { width: 36px; height: 36px }
+  .pin span { font-size: .885rem }
+  .atlas-modes a { padding-inline: .47rem }
+  .destination-card .synopsis { padding-inline: .9rem }
+}
+@media(max-height: 790px) {
+  .atlas:has(#atlas-map:not([hidden])) { padding-top: clamp(1.4rem, 4svh, 2.1rem) }
+  .atlas:has(#atlas-map:not([hidden])) .flourish { display: none }
+  #atlas-map { margin-top: 1.3rem }
+}
+@media(max-width: 540px) and (max-height: 735px) {
+  #atlas-map { margin-top: .85rem; gap: .75rem }
+  .chart { height: clamp(266px, 43svh, 320px) }
+  .pin { width: 35px; height: 35px }
+  .pin span { font-size: .9rem }
+  .atlas-modes { margin-top: .35rem }
+  .destination-card .synopsis { padding-block: 1.35rem .65rem; --inset: 5px; --corner: 18px }
+  .destination-card .synopsis h3 { margin-bottom: .35rem }
+}
+@media(max-width: 360px) and (max-height: 735px) {
+  .destination-card .synopsis .facts { flex-wrap: wrap; font-size: .94rem; gap: .45rem }
+  .destination-card .facts .icon { display: none }
+  .destination-card .facts span+span::before { content: '·' }
+}

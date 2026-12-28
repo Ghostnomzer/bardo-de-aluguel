@@ -5,7 +5,15 @@
 [data-region="forja"] { --region: var(--forge); --tint: #6d2f21 }
 [data-region="masmorra"] { --region: var(--dungeon); --tint: #243148 }
 [data-region="vale"] { --region: #674d77; --tint: #57365c }
-.atlas { padding-bottom: clamp(36px, 4vw, 74px) }
+.atlas { --horizon: clamp(103px, 10.55vw, 242px); padding-bottom: var(--horizon) }
+.atlas.near::after {
+  content: ""; position: absolute; width: 100%; height: var(--horizon); bottom: 0; left: 0;
+  pointer-events: none; z-index: -1;
+  background: url('../assets/icons/horizonte.svg') 76% bottom / auto 100% no-repeat;
+}
+@media (min-width: 2100px) {
+  .atlas.near::after { background-size: 100% 100% }
+}
 .atlas .wrap { width: min(100% - 156px, 1180px) }
 .gallery { position: relative; margin-top: 1.8rem }
 .gallery .round { position: absolute; top: calc(50% - 22px) }
@@ -78,7 +86,7 @@
 }
 .journey-toolbar { display: flex; justify-content: space-between; align-items: center; margin-top: 2rem }
 .back { font-size: 1rem; min-height: 44px; padding: .75em 1.2em }
-#journey-copy { padding: 5.5rem 0; margin-block: auto; max-width: min(49%, 640px); text-shadow: 0 2px 6px #090303 }
+#journey-copy { padding: clamp(2rem, 6svh, 4.2rem) 0; margin-block: auto; max-width: min(49%, 640px); text-shadow: 0 2px 6px #090303 }
 #journey h1 { font-size: clamp(2.7rem, 5.5vw, 5.7rem); font-weight: 600; line-height: 1.08 }
 .place { font-size: 1.22rem; font-weight: 650; color: #f6d88e; margin-bottom: 1.3rem }
 .place span { margin-left: .55rem; padding-left: .95rem; border-left: 1px solid #cbab70 }
@@ -86,6 +94,13 @@
 #journey .facts { color: #ffedc9; font-size: 1.12rem; margin-top: 1.5rem }
 .journey-actions { display: flex; gap: .8rem; flex-wrap: wrap; margin-top: 2rem }
 .journey-actions .btn { padding-inline: 1.2em; font-size: 1.08rem }
+.journey-links { display: flex; gap: .25rem 1.35rem; flex-wrap: wrap; margin-top: .85rem }
+.journey-links > * {
+  display: inline-flex; align-items: center; gap: .38em; color: #ffe3a0;
+  font-size: 1.055rem; font-weight: 600; min-height: 44px; text-shadow: 0 1px 4px #100907;
+}
+.journey-links .icon { width: 1.08em; height: 1.08em }
+.journey-links > :hover { text-decoration: underline; text-underline-offset: .25rem }
 #journey-pages { margin-bottom: 1.75rem }
 .guide-body p { line-height: 1.45 }
 .guide-body h3 { font-size: 1.25rem; margin: 1.2rem 0 .35em }
@@ -117,9 +132,12 @@
   .opening { font-size: 1.15rem; margin: 1rem auto }
   .journey-actions { margin-top: 1.5rem }
   .journey-actions .btn { flex: 1 1 165px; padding-inline: .55em; font-size: 1rem }
+  .journey-links { justify-content: space-between; gap: .2rem .6rem; margin-top: .55rem }
+  .journey-links > * { font-size: 1rem; gap: .25em }
   #journey-pages { margin-top: auto }
 }
 @media(max-width: 380px) {
+  .journey-links .icon { display: none }
   .pages :is(a,button) { width: 25px }
   .synopsis { padding-inline: 1.3rem }
   .facts { gap: .8rem }

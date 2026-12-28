@@ -1,21 +1,25 @@
 # Bardo de Aluguel
 
-Portal de RPG de mesa em português. Abra [index.html](index.html) no navegador ou sirva a raiz em qualquer hospedagem estática. Os caminhos são relativos e funcionam em subdiretórios como `/bardo-de-aluguel/`. A aplicação dispensa instalação, banco de dados e chaves de API.
+[Visite o Bardo de Aluguel](https://ghostnomzer.github.io/bardo-de-aluguel/). Para usar uma cópia local, abra [index.html](index.html) no navegador ou sirva a raiz em uma hospedagem estática. A aplicação dispensa instalação, banco de dados e chaves de API.
 
 ## O que está incluído
 
 - Entrada com mapa e panoramas próprios de dia ou ao crepúsculo. Os desenhos para celular usam outra composição.
 - Taverna com mural pessoal, contato pelo Instagram e d20 interativo.
-- Sete aventuras originais com links compartilháveis, roteiro do mestre, exportação de texto e conexão com a agenda. Por exemplo, `#aventura/floresta` abre **O Cervo de Vidro**.
-- Grimório com guia em quatro passos, ficha preenchível, oficina de masmorras e bestiário.
-- Calendário pessoal com exportação iCalendar, cinco benefícios e formatos para consultar.
-- Linha do tempo com as 38 referências de 2020 a 2024 organizadas por ano.
+- Sete aventuras originais acessíveis pelas cartas e pelo [mapa do reino](https://ghostnomzer.github.io/bardo-de-aluguel/#mapa). Cada destino tem roteiro do mestre, exportação de texto, link próprio e duração sugerida na agenda.
+- Grimório com guia em quatro passos, dado interativo na travessia de Lia, ficha preenchível e imprimível, oficina de masmorras e [sete gravuras do bestiário](https://ghostnomzer.github.io/bardo-de-aluguel/#bestiario/mar).
+- Calendário pessoal com convite para copiar, exportação iCalendar, cinco benefícios e formatos para consultar.
+- Linha do tempo com as 38 referências de 2020 a 2024. A busca combina termos do título e da data, ignora acentos e aceita um filtro de ano.
 
 As aventuras, as durações e os tamanhos de grupo são sugestões editoriais. O portal não indica disponibilidade real nem vende sessões. O perfil [@bardodealuguel](https://www.instagram.com/bardodealuguel/) é o canal de contato indicado no material de referência. A consulta aos posts externos depende do Instagram.
 
 ## Uso e privacidade
 
-A ficha, os encontros e a preferência de pausa usam `localStorage` no navegador em que foram salvos. Trocar de dispositivo, de domínio ou de navegador não transfere os dados. A limpeza do armazenamento local os apaga. Use **Baixar ficha** e **Baixar .ics** para guardar cópias. O arquivo de calendário usa a hora local informada. A agenda não envia convites nem faz reservas. Não há rastreadores ou requisições a serviços externos durante o uso do portal.
+A ficha, os encontros e a preferência de pausa usam `localStorage` no navegador em que foram salvos. Trocar de dispositivo, domínio ou navegador não transfere os dados. Limpar o armazenamento local apaga os registros. Use **Baixar ficha** e **Baixar .ics** para guardar cópias. A opção **Imprimir** também funciona com a ficha em branco.
+
+O arquivo de calendário usa o horário local informado e contém as anotações. **Ver convite** mostra apenas o título, a data, o horário, a duração e o link da aventura reconhecida. O visitante decide se quer copiar esse texto e enviar por outro aplicativo. A agenda não faz reservas nem envia mensagens. O portal carrega as artes e fontes localmente e dispensa rastreadores.
+
+Os links copiados, a URL canônica e a imagem de compartilhamento apontam para o GitHub Pages deste projeto. Ao mudar de domínio, atualize os metadados de [index.html](index.html) e os testes correspondentes.
 
 ## Desenvolvimento
 
@@ -39,11 +43,18 @@ Também é possível testar em Chrome ou Edge instalados, definindo `BROWSER_CHA
 | [scripts/data.js](scripts/data.js) | Aventuras, textos da linha do tempo e referências públicas |
 | [scripts/portal.js](scripts/portal.js) | Navegação por fragmento, luz, pausa, d20 e acervo |
 | [scripts/adventures.js](scripts/adventures.js) | Galeria e leitura de aventuras |
+| [scripts/atlas.js](scripts/atlas.js) | Marcadores e caminhos da taverna até cada destino |
 | [scripts/library.js](scripts/library.js) | Capítulos do grimório e ficha |
 | [scripts/events.js](scripts/events.js) | Mural, agenda, benefícios e planos |
 | [styles/base.css](styles/base.css) | Cores, fontes, molduras, botões e papel |
 | [styles/motion.css](styles/motion.css) | Efeitos por região e alternativas estáticas |
 
-As ilustrações em [assets/art](assets/art) são originais, geradas para este portal e exportadas em WebP sem texto. O selo vetorial da lira é uma proposta própria. Não foram importadas artes de jogos nem fotos de publicações. O uso das referências visuais é detalhado em [Direção de arte](DIRECAO-DE-ARTE.md).
+As ilustrações em [assets/art](assets/art) são originais, geradas para este portal e exportadas em WebP sem texto. A prévia de compartilhamento usa JPEG. O selo da lira e a divisória do castelo são vetores originais. O uso das referências visuais é detalhado em [Direção de arte](DIRECAO-DE-ARTE.md).
+
+## Publicação e verificação
+
+O GitHub Pages usa a raiz da branch `main`. Ao publicar alterações nos estilos ou scripts, atualize a versão nas URLs de [index.html](index.html) para evitar misturar arquivos em cache de edições diferentes.
+
+Com as dependências instaladas, execute os testes da versão pública no PowerShell com `$env:TEST_URL='https://ghostnomzer.github.io/bardo-de-aluguel/'` e `pnpm test`. O teste exclusivo de abertura local fica de fora dessa execução. Remova a variável com `Remove-Item Env:TEST_URL` para usar o servidor de teste local na próxima vez.
 
 As fontes variáveis [Cinzel](https://fontsource.org/fonts/cinzel) e [Alegreya](https://fontsource.org/fonts/alegreya) são hospedadas localmente. Suas licenças estão em [OFL-cinzel.txt](assets/fonts/OFL-cinzel.txt) e [OFL-alegreya.txt](assets/fonts/OFL-alegreya.txt).

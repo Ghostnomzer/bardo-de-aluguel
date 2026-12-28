@@ -9,7 +9,7 @@
 .months h3 { font-size: 1.3rem; text-align: center }
 .months .icon-btn { color: var(--trim) }
 .week, .days { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); text-align: center }
-.week { margin: .6rem 0; color: #563752; font-weight: 700; font-size: 1rem }
+.week { margin: .6rem 0; color: #43263e; font-weight: 700; font-size: 1rem }
 .days { border-left: 1px solid #6b497656; border-top: 1px solid #6b497656 }
 .days button {
   height: 46px; font-weight: 550; font-size: 1.06rem; position: relative;
@@ -61,6 +61,34 @@
 .plans section { padding: 1.15rem; border: 1px solid #87542c8c; background: #f8e9c57d; margin: 1rem 0 }
 .plans h3 { font-size: 1.25rem; margin-bottom: .4rem }
 .plans .btn, #confirm-delete { margin-top: 1.25rem }
+#event-form .form-actions { gap: .6rem 1rem }
+#event-form .form-actions .text-link { font-size: 1.02rem }
+#delete-event { color: #7c221b; margin-right: 1.5rem }
+.letter {
+  isolation: isolate; position: relative; background: #1c1112; text-align: center; color: #f9eccc;
+  border: 1px solid #70401c; box-shadow: inset 0 0 0 4px #291515, inset 0 0 0 5px #ce9b52;
+}
+.letter img {
+  position: absolute; z-index: -2; inset: 5px; width: calc(100% - 10px); height: calc(100% - 10px);
+  object-fit: cover; opacity: .54;
+}
+.letter::before {
+  content: ""; position: absolute; inset: 5px; z-index: -1;
+  background: linear-gradient(transparent, #110a0ab8 25%, #11090aeb 76%, #180c0ada);
+  box-shadow: inset 0 0 35px #a4471a66;
+}
+.letter > div { padding: 3.2rem 1.5rem 2rem }
+.letter div > .icon {
+  display: block; margin: auto auto 1rem; width: 38px; height: 38px; stroke-width: 1.2;
+  color: #ffdda2; filter: drop-shadow(0 2px 4px #090400);
+}
+.letter h3 { color: #ffe2a2; margin: .45rem 0 1.1rem; font-size: clamp(1.3rem, 4vw, 1.8rem); overflow-wrap: anywhere }
+.letter p { font-size: 1.15rem; text-wrap: balance; font-variant-numeric: lining-nums; line-height: 1.4 }
+.letter a { display: inline-flex; align-items: center; gap: .45rem; margin-top: .7rem; min-height: 42px; color: #ffdf9e; font-weight: 600 }
+.letter a:hover { text-decoration: underline }
+#invite-status:not(:empty), #manual-copy { margin-top: .85rem }
+.invitation .form-actions { gap: .8rem 1.4rem }
+.invitation .text-link { font-size: 1.04rem }
 #confirm-delete .text-link { margin-right: 1.2rem }
 .spark { position: absolute; top: 50%; left: 50%; height: 4px; width: 4px; border-radius: 50%; background: var(--light); box-shadow: 0 0 5px orange }
 @media(max-width: 1000px) {
