@@ -108,6 +108,23 @@ test('menu por toque e teclado, movimento reduzido e larguras de 320 a 1920', as
   }
 });
 
+test('descanso do celular economiza movimento sem desativar a pausa manual', async t => {
+  const page = await open(t, '', 390, { hasTouch: true, reducedMotion: 'no-preference' });
+  await page.clock.install();
+  await page.keyboard.press('Shift');
+  await page.clock.fastForward(31000);
+  await page.waitForSelector('html.idle');
+  const state = () => page.locator('.swifts').evaluate(el => getComputedStyle(el).animationPlayState);
+  assert.equal(await state(), 'paused');
+  await page.keyboard.press('Shift');
+  assert.equal(await state(), 'running');
+  await page.tap('#topbar .pause');
+  await page.clock.fastForward(31000);
+  await page.keyboard.press('Shift');
+  assert(await page.locator('html.static').count());
+  assert.equal(await page.evaluate(() => document.getAnimations().length), 0);
+});
+
 test('carrossel manual, todas as paisagens, roteiros e retorno ao catálogo', async t => {
   const page = await open(t, '#aventuras', 1366, { reducedMotion: 'reduce' });
   await page.click('.gallery .next');
@@ -550,6 +567,98 @@ test('bandeira e efeitos do cenário respeitam diálogo, pausa e preferência do
   await page.keyboard.press('Escape');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await stopped();
+});
+
+test('celular mantém a pausa ao navegar e suspende os efeitos sob janelas e menus', async t => {
+  const page = await open(t, '', 390, { hasTouch: true, reducedMotion: 'no-preference' });
+  const running = name => page.waitForFunction(name => document.getAnimations().some(a =>
+    a.animationName === name && a.playState === 'running'), name);
+  const calm = () => page.waitForFunction(() => !document.getAnimations().some(a =>
+    a.effect?.getTiming().iterations === Infinity && a.playState === 'running'));
+  await running('crossing');
+  assert.equal(await page.locator('[data-pause]:visible').count(), 1);
+  await page.tap('.menu-toggle');
+  await calm();
+  await page.tap('#nav a[href="#taverna"]');
+  await running('lamplight');
+  await page.tap('.tavern-roll');
+  await calm();
+  await page.waitForFunction(() => Number(document.querySelector('.die strong').textContent) > 0);
+  assert.equal(await page.locator('.die canvas').evaluate(c => c.width), 320);
+  await page.keyboard.press('Escape');
+  await page.tap('#topbar .pause');
+  await calm();
+  await page.reload();
+  await page.waitForSelector('html.static');
+  await page.goto(site + '#aventura/forja');
+  await page.waitForSelector('.region-bg.ready');
+  await calm();
+  assert.equal(await page.locator('#topbar .pause').getAttribute('aria-label'), 'Retomar animações');
+  await page.tap('#topbar .pause');
+  await running('lift-embers');
+  await page.tap('#view-landscape');
+  await calm();
+  await page.keyboard.press('Escape');
+  await running('lift-embers');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await calm();
+  assert.equal(await page.locator('[data-pause]:visible').count(), 0);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await running('lift-embers');
+});
+
+test('cada aventura no celular anima até dois detalhes e mantém a navegação visível', async t => {
+  const page = await open(t, '#aventura/floresta', 390, { hasTouch: true, reducedMotion: 'no-preference' });
+  for (const name of ['drift-leaf', 'ripples', 'lamplight', 'rise', 'lift-embers', 'sunbeam', 'orbit']) {
+    await page.waitForFunction(name => document.querySelector('.region-bg:last-child .fx')?.getAnimations({ subtree: true })
+      .some(a => a.animationName === name && a.playState === 'running'), name);
+    const active = await page.evaluate(() => document.getAnimations().filter(a =>
+      a.effect?.getTiming().iterations === Infinity && a.playState === 'running').length);
+    assert(active > 0 && active <= 2, name + ' com ' + active + ' efeitos simultâneos');
+    await page.tap('#following');
+  }
+  for (const width of [320, 355, 360, 375, 390, 412, 667, 820, 1024]) {
+    await page.setViewportSize({ width, height: 800 });
+    const result = await page.evaluate(() => {
+      const actions = document.querySelector('#topbar .actions').getBoundingClientRect();
+      const brand = document.querySelector('#topbar .brand').getBoundingClientRect();
+      const toolbar = document.querySelector('.journey-toolbar .actions').getBoundingClientRect();
+      const back = document.querySelector('.journey-toolbar .back').getBoundingClientRect();
+      const controls = [...document.querySelectorAll('[data-pause]')].filter(el => el.offsetWidth);
+      return [document.documentElement.scrollWidth - innerWidth, actions.left >= brand.right,
+        actions.right <= innerWidth, toolbar.left >= back.right, toolbar.right <= innerWidth,
+        controls.length === 1 && controls[0].offsetWidth >= 44];
+    });
+    assert.deepEqual(result, [0, true, true, true, true, true], 'largura ' + width);
+  }
+});
+
+test('um gesto horizontal troca de arte sem interceptar a rolagem, a borda ou a lupa', async t => {
+  const page = await open(t, '#aventura/mar', 390, { hasTouch: true, reducedMotion: 'reduce' });
+  const slide = (selector, from, to) => page.locator(selector).evaluate((el, [p, q]) => {
+    const point = ([clientX, clientY]) => ({ clientX, clientY });
+    for (const type of ['touchstart', 'touchend']) {
+      const event = new Event(type, { bubbles: true });
+      const touches = type === 'touchstart' ? [point(p)] : [];
+      Object.assign(event, { touches, changedTouches: [point(q)] });
+      el.dispatchEvent(event);
+    }
+  }, [from, to]);
+  await page.waitForSelector('.region-bg.ready');
+  await slide('#journey', [155, 250], [175, 100]);
+  await slide('#journey', [8, 260], [222, 260]);
+  assert.equal(new URL(page.url()).hash, '#aventura/mar');
+  await slide('#journey', [310, 224], [97, 205]);
+  assert.equal(new URL(page.url()).hash, '#aventura/misterio');
+  await page.tap('#view-landscape');
+  await page.waitForSelector('.folio-stage:not([aria-busy]) img');
+  await slide('.folio-stage', [100, 345], [265, 340]);
+  await page.waitForSelector('.folio-stage:not([aria-busy]) img');
+  assert.equal(await page.locator('#art-position').innerText(), 'Paisagem 2 de 7');
+  await page.tap('#magnify');
+  await slide('.folio-stage', [310, 340], [100, 345]);
+  assert.equal(await page.locator('#art-position').innerText(), 'Paisagem 2 de 7');
+  assert.equal(new URL(page.url()).hash, '#aventura/misterio');
 });
 
 test('abertura local direta sem servidor', { skip: Boolean(process.env.TEST_URL) }, async t => {

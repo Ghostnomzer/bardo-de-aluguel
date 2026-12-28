@@ -258,6 +258,10 @@ const planner = (() => {
   }
 
   function celebrate() {
+    if (mobile.matches) {
+      reveal($('#toast'), 180);
+      return;
+    }
     for (let i = 0; i < 10; i++) {
       const particle = document.createElement('i');
       particle.className = 'spark';
@@ -286,7 +290,7 @@ $('[data-panel="benefits"]').onclick = () => {
   openDialog(`<h2 id="dialog-title">Por que jogar?</h2>
     <ol class="benefits">${benefits.map(([title, body]) => `<li><div><strong>${title}</strong><p>${body}</p></div></li>`).join('')}</ol>
     <a class="btn wine" href="#biblioteca" data-chapter="guia">Aprender a jogar ${icon('book')}</a>`);
-  if (firstVisit) $$('.benefits li').forEach((li, i) => reveal(li, 310, i * 60));
+  if (firstVisit && !mobile.matches) $$('.benefits li').forEach((li, i) => reveal(li, 310, i * 60));
   firstVisit = false;
 };
 

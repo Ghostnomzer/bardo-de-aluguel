@@ -81,6 +81,7 @@
       image.decode().then(ready, ready);
     }
     if (items.length > 1) {
+      swipeArt(stage, () => !zoom, load);
       $('#art-prev').onclick = () => load(-1);
       $('#art-next').onclick = () => load(1);
     }

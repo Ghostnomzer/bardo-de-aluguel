@@ -31,26 +31,35 @@
       panorama.href = matchMedia('(max-width: 950px) and (max-aspect-ratio: 1)').matches
         ? 'assets/art/reino-vertical.webp' : 'assets/art/reino.webp';
       document.head.append(panorama);
+      for (const family of ['cinzel', 'alegreya']) {
+        const font = document.createElement('link');
+        font.rel = 'preload';
+        font.as = 'font';
+        font.type = 'font/woff2';
+        font.crossOrigin = 'anonymous';
+        font.href = 'assets/fonts/' + family + '.woff2';
+        document.head.append(font);
+      }
     }
   </script>
   <link rel="stylesheet" href="styles/base.css?v=4">
-  <link rel="stylesheet" href="styles/portal.css?v=4">
+  <link rel="stylesheet" href="styles/portal.css?v=6">
   <link rel="stylesheet" href="styles/adventures.css?v=4">
   <link rel="stylesheet" href="styles/atlas.css?v=4">
   <link rel="stylesheet" href="styles/library.css?v=4">
-  <link rel="stylesheet" href="styles/events.css?v=4">
+  <link rel="stylesheet" href="styles/events.css?v=6">
   <link rel="stylesheet" href="styles/viewer.css?v=4">
-  <link rel="stylesheet" href="styles/motion.css?v=4">
+  <link rel="stylesheet" href="styles/motion.css?v=6">
   <link rel="stylesheet" href="styles/scenes.css?v=5">
   <script defer src="scripts/data.js?v=4"></script>
-  <script defer src="scripts/core.js?v=4"></script>
-  <script defer src="scripts/dice.js?v=4"></script>
-  <script defer src="scripts/library.js?v=4"></script>
-  <script defer src="scripts/events.js?v=4"></script>
-  <script defer src="scripts/adventures.js?v=4"></script>
+  <script defer src="scripts/core.js?v=6"></script>
+  <script defer src="scripts/dice.js?v=6"></script>
+  <script defer src="scripts/library.js?v=6"></script>
+  <script defer src="scripts/events.js?v=6"></script>
+  <script defer src="scripts/adventures.js?v=6"></script>
   <script defer src="scripts/atlas.js?v=4"></script>
-  <script defer src="scripts/viewer.js?v=4"></script>
-  <script defer src="scripts/portal.js?v=4"></script>
+  <script defer src="scripts/viewer.js?v=6"></script>
+  <script defer src="scripts/portal.js?v=6"></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="symbols" aria-hidden="true">
@@ -119,6 +128,7 @@
       </nav>
       <div class="actions">
         <button class="btn dice-btn" aria-haspopup="dialog" data-roll aria-label="Rolar d20"><svg class="icon " aria-hidden="true"><use href="#i-d20"/></svg><span>Rolar d20</span></button>
+        <button class="icon-btn pause pocket-pause" data-pause aria-label="Pausar animações" title="Pausar animações"><svg class="icon" aria-hidden="true"><use href="#i-pause"/></svg></button>
         <button class="icon-btn menu-toggle" aria-label="Abrir menu" aria-controls="nav" aria-expanded="false"><svg class="icon " aria-hidden="true"><use href="#i-menu"/></svg></button>
       </div>
     </div>
@@ -132,7 +142,13 @@
             <img data-src="assets/art/reino.webp" width="2160" height="1080" fetchpriority="high" alt="">
           </picture>
           <noscript><img class="backdrop" src="assets/art/reino.webp" alt=""></noscript>
-          <div class="sky-mist ambient"></div>
+          <div class="sky-mist ambient">
+            <svg class="swifts" viewBox="0 0 88 42" fill="currentColor">
+              <path d="M1 13Q9 10 16 16Q20 8 31 6Q22 10 18 18L16 21Q11 15 1 13Z"/>
+              <path d="M35 1Q42 2 46 8Q50 5 59 7Q51 7 46 11Q42 5 35 1Z"/>
+              <path d="M54 36Q60 30 67 32Q70 26 83 23Q73 27 69 35Q62 33 54 36Z"/>
+            </svg>
+          </div>
           <svg class="standard ambient" viewBox="0 0 1000 500" fill="none" aria-hidden="true">
             <defs>
               <linearGradient id="thread" x1="0" x2=".9" y2=".4">
@@ -295,6 +311,7 @@
           <source media="(max-width: 760px)" data-srcset="assets/art/mesa-vertical.webp">
           <img class="backdrop" data-src="assets/art/mesa.webp" width="1672" height="941" alt="">
         </picture>
+        <i class="wick" aria-hidden="true"></i>
         <div class="wrap">
           <div class="history paper">
             <span class="corners" aria-hidden="true"></span>

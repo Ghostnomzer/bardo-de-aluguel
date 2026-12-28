@@ -46,10 +46,214 @@
 @keyframes gleam { 50% { box-shadow: 0 0 0 2px #cd9f42,0 0 9px #9c6a18 } }
 @keyframes spin { to { transform: rotate(360deg) } }
 
+.pocket-pause, .swifts, .wick { display: none }
+@media (max-width: 1100px) { .hero-stage::after { mask-position: 49% center } }
+@media (max-width: 760px), (pointer: coarse) {
+  /* Um único controle fica sempre à mão, até nas páginas de aventura. */
+  .hero .pause, #journey .pause, .intro-map, .hearth, .standard { display: none }
+  .pocket-pause { display: inline-flex }
+  #topbar .actions { gap: .375rem }
+  #topbar .dice-btn { min-width: 44px; min-height: 44px }
+  .btn:hover, .card:hover, .notice:hover, .offer:hover { transform: none }
+  .sky-mist, .firelight, .fx { display: none }
+  #topbar.expanded::before, dialog::backdrop { backdrop-filter: none; background: #0c0806df }
+  @media (max-width: 390px) {
+    #topbar .dice-btn { padding-inline: .54rem }
+  }
+  @media (max-width: 370px) {
+    #topbar .actions { gap: 4px }
+    #topbar .dice-btn { font-size: .94rem; padding-inline: .42rem }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .daylight, .region-bg { transition: opacity .32s ease-out }
+    #topbar.expanded #nav { animation: open-map 180ms ease-out }
+    #modal[open] .close .icon { animation: mark 200ms ease-out }
+    .letter::after { animation: invitation .48s ease-out }
+    .pin[aria-pressed=true]::before {
+      content: ""; position: absolute; inset: -6px; border: 2px solid #ffecb0;
+      border-radius: 50%; pointer-events: none; animation: destination .56s ease-out both;
+    }
+    .story.onstage #years [aria-pressed=true]::after { animation: ink .24s ease-out }
+    .events.onstage .days [aria-pressed=true]::after {
+      content: ""; position: absolute; inset: 3px; border: 1px solid #ffe89e;
+      pointer-events: none; animation: date-stamp .3s ease-out both;
+    }
+    .library.onstage :is(.chapters, .specimens) [aria-pressed=true] .icon,
+    .library.onstage .floor button[aria-pressed=true],
+    .hero:has(.daylight) .moods [aria-pressed=true] .icon { animation: mark .3s ease-out }
+    :is(.round, .menu-toggle, .pocket-pause, .btn) .icon { transition: scale 140ms ease-out }
+    :is(.round, .menu-toggle, .pocket-pause, .btn):active .icon { scale: .86 }
+    .hero .landscape { transform: none }
+    .sky-mist {
+      display: block; inset: 62% auto auto 48%; width: clamp(44px, 14vw, 76px);
+      background: none; opacity: 1; overflow: visible;
+    }
+    .sky-mist.in-frame .swifts {
+      display: block; width: 100%; height: auto; color: #1d1414;
+      animation: crossing 17s -2.5s linear infinite;
+    }
+    .day .sky-mist .swifts { color: #142838 }
+    @media (aspect-ratio > 1), (min-width: 951px) {
+      .sky-mist { top: 18%; left: 72%; width: clamp(36px,6vw,80px) }
+      .sky-mist.in-frame .swifts { animation-name: circling }
+    }
+    @media (max-width: 760px) {
+      .firelight { display: block; background: none }
+      .firelight .hearth { display: contents }
+      .hearth i, .wick {
+        display: block; position: absolute; pointer-events: none;
+        width: min(28vw, 142px); aspect-ratio: 1; translate: -50% -50%;
+      }
+      .hearth i:first-child { top: 14vw; left: 26% }
+      .hearth i:nth-child(2) { bottom: 40vw; left: 90.5%; translate: -50% 50% }
+      .hearth i:nth-child(3) { bottom: 29vw; left: 79.5%; translate: -50% 50%; width: min(19vw,100px) }
+      .wick { z-index: -1; top: 9vw; left: 21.5% }
+      .hearth i.in-frame, .wick.in-frame {
+        background: radial-gradient(#fffabe8c, #ffb23c59 12%, #ff8d213b 34%, transparent 69%);
+        animation: lamplight 12s ease-in-out infinite;
+      }
+      .hearth i:nth-child(2) { animation-delay: -6.7s }
+      .hearth i:nth-child(3) { animation-delay: -2.45s }
+    }
+    /* O campo acompanha o recorte da pintura. Só os pormenores ganham movimento. */
+    .region-bg { container-type: size }
+    .region-bg.ready.in-frame:last-child .fx {
+      display: block; pointer-events: none;
+      width: max(100%, 177.684cqh); height: auto; aspect-ratio: 1672 / 941;
+      inset: 50% auto auto 66%; translate: -66% -50%;
+    }
+    @media (max-width: 760px) {
+      .region-bg.ready.in-frame:last-child .fx { left: 61%; translate: -61% -50% }
+    }
+    .fx i { display: none; position: absolute }
+    .fx i:first-child, .fx i:nth-child(2) { display: block }
+    [data-region=floresta] .fx i {
+      left: 51%; top: 22%; width: 10px; height: 5px; border-radius: 100% 0;
+      background: linear-gradient(145deg,#805916,#f3bc52 56%,#7b4d14 58%,#a16824);
+      animation: drift-leaf 13s -4s ease-in-out infinite;
+    }
+    [data-region=floresta] .fx i:nth-child(2) { left: 70%; top: 13%; scale: .8; animation-delay: -10s }
+    [data-region=mar] .fx i {
+      left: 63%; top: 60%; width: min(25%,182px); height: 11%;
+      background: radial-gradient(ellipse 29% 4% at 22% 61%,#f2fdffad,transparent),
+        radial-gradient(ellipse 18% 3% at 69% 33%,#ddfffecc,transparent),
+        radial-gradient(ellipse 13% 4% at 53% 44%,#add4e5aa,transparent);
+      animation: ripples 12s -4s ease-in-out infinite;
+    }
+    [data-region=mar] .fx i:nth-child(2) { top: 65%; left: 39%; animation-delay: -10s }
+    [data-region=misterio] .fx i:first-child {
+      left: 77.5%; top: 33.4%; width: min(19%,150px); aspect-ratio: 1; translate: -50% -50%;
+      background: radial-gradient(#fff3b399, #ff97234f 27%, transparent 68%);
+      animation: lamplight 14s -3s ease-in-out infinite;
+    }
+    [data-region=misterio] .fx i:nth-child(2), [data-region=masmorra] .fx i:nth-child(2) {
+      left: 37%; top: 43%; width: min(40%,280px); height: 19%;
+      background: radial-gradient(ellipse 48% 29% at 50% 48%,#b8d7fa63,transparent),
+        radial-gradient(ellipse 27% 10% at 34% 65%,#dffaff52,transparent);
+      animation: fog 16s -5s ease-in-out infinite alternate;
+    }
+    [data-region=corte] .fx i {
+      width: 8px; aspect-ratio: 1; left: 69%; top: 62%; border: 1px solid #e7ffff8c;
+      border-radius: 50%; box-shadow: inset 1px 2px 2px #dbffff80, 9px 15px 0 -2px #c5faff7a;
+      animation: rise 13s -4s ease-in-out infinite;
+    }
+    [data-region=corte] .fx i:nth-child(2) { top: 68%; left: 48%; scale: .7; animation-delay: -9s }
+    [data-region=forja] .fx i {
+      left: 62%; top: 64%; width: 3px; height: 5px; border-radius: 70%;
+      background: #fff29c; box-shadow: 0 0 6px 3px #ff691d, 13px 18px 1px #ffbb54, -8px 6px 1px #ff7d20;
+      animation: lift-embers 12s -1.5s ease-out infinite;
+    }
+    [data-region=forja] .fx i:nth-child(2) { left: 52%; top: 60%; animation-delay: -7s }
+    [data-region=masmorra] .fx i:first-child {
+      left: 70.5%; top: 37%; translate: -50% -50%; width: min(19%,172px); height: 52%;
+      background: radial-gradient(ellipse, #fffac0af, #ffd38e61 34%, transparent 70%);
+      animation: sunbeam 12s -4s ease-in-out infinite alternate;
+    }
+    [data-region=masmorra] .fx i:nth-child(2) { left: 52%; top: 56% }
+    [data-region=vale] .fx i:first-child {
+      left: 66%; top: 25.8%; translate: -50% -50%; width: 7.45%; aspect-ratio: 1;
+      border: 1px dashed #ffe29acc; border-radius: 50%; box-shadow: 0 0 14px #ffbaff73;
+      animation: orbit 24s linear infinite;
+    }
+    [data-region=vale] .fx i:nth-child(2) {
+      left: 37%; top: 53%; width: min(42%,260px); height: 14%;
+      background: radial-gradient(ellipse, #eab2f78a, transparent 65%);
+      animation: fog 15s -8s ease-in-out infinite alternate;
+    }
+
+    :is(.idle, body:has(dialog[open], #topbar.expanded)) :is(.swifts, .wick, .hearth i, .fx i) {
+      animation-play-state: paused;
+    }
+    :is(.static, .economy) :is(.swifts, .wick, .hearth i, .fx i) { visibility: hidden; animation: none !important }
+    @media (min-width: 761px) {
+      .firelight, .firelight .hearth, .hearth i:first-child {
+        display: block; background: none; pointer-events: none;
+      }
+      .firelight { container-type: size }
+      .firelight .hearth {
+        position: absolute; left: 50%; top: 50%; translate: -50% -50%;
+        width: max(100%, 177.684cqh); aspect-ratio: 1672 / 941;
+      }
+      .hearth i:first-child {
+        position: absolute; top: 11%; left: 27%; width: min(16%, 230px); aspect-ratio: 1; translate: -50% -50%;
+        background: radial-gradient(#ff961b78, transparent 70%);
+      }
+      .hearth i:first-child.in-frame { animation: lamplight 12s ease-in-out infinite }
+    }
+  }
+}
+
+@keyframes drift-leaf {
+  0% { opacity: 0; transform: translate(0,0) rotate(25deg) }
+  17% { opacity: .96 }
+  31% { transform: translate(30px,38px) rotate(152deg) }
+  65% { opacity: .75; transform: translate(-12px,88px) rotate(250deg) }
+  92%,100% { opacity: 0; transform: translate(28px,147px) rotate(365deg) }
+}
+@keyframes ripples {
+  0%,100% { opacity: .18; transform: translate(-7%,-5%) scaleX(.79) }
+  24%,78% { opacity: .95; transform: translate(5%,8%) scaleX(1.05) }
+  53% { opacity: .25; transform: translate(12%,-4%) scaleX(.86) }
+}
+@keyframes rise {
+  0% { transform: translate(0,0); opacity: 0 }
+  32% { transform: translate(9px,-58px); opacity: .9 }
+  63% { transform: translate(-4px,-105px); opacity: .75 }
+  100% { transform: translate(12px,-169px); opacity: 0 }
+}
+@keyframes lift-embers {
+  0%,45% { transform: translate(0,4px); opacity: 0 }
+  8% { opacity: 1 }
+  23% { transform: translate(13px,-53px) rotate(11deg); opacity: .9 }
+  44% { transform: translate(27px,-128px) rotate(33deg); opacity: 0 }
+}
+@keyframes crossing {
+  0% { opacity: 0; transform: translate(28vw, 5vw) scale(.74) rotate(-7deg) }
+  11% { opacity: .78 }
+  28% { transform: translate(4vw, .3vw) scale(.93) rotate(5deg) }
+  52% { opacity: .67; transform: translate(-16vw, -3.3vw) scale(1) rotate(-4deg) }
+  77%,100% { opacity: 0; transform: translate(-37vw, 1vw) scale(.66) rotate(6deg) }
+}
+@keyframes circling {
+  0% { opacity: 0; transform: translate(11vw, 1vw) scale(.72) }
+  19%,51% { opacity: .78 }
+  43% { transform: translate(0,-2vw) rotate(5deg) }
+  82%,100% { opacity: 0; transform: translate(-10vw,1vw) scale(.6) }
+}
+@keyframes lamplight {
+  0%, 12%, 27%, 47%, 66%, 83%, 100% { opacity: .44; transform: scale(.82,.91) }
+  4%, 21%, 32%, 53%, 62%, 79%, 95% { opacity: .96; transform: scale(1.1,1.14) }
+  7%, 38%, 59%, 72%, 88% { opacity: .61; transform: scale(.97,.88) }
+}
+@keyframes open-map { from { opacity: .56; transform: translateY(-5px) } }
+@keyframes date-stamp { from { opacity: .9; transform: scale(.66) } to { opacity: 0; transform: scale(1.13) } }
+@keyframes mark { from { opacity: .52; scale: .82 } 65% { scale: 1.075 } to { opacity: 1; scale: 1 } }
+
 .static *, .static *::before, .static *::after { animation: none !important; transition: none !important }
-@media (prefers-reduced-motion: reduce), (max-width: 760px), (pointer: coarse) {
+.resting *, .resting *::before, .resting *::after { animation-play-state: paused !important }
+@media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important }
   .pause, .intro-map, .fx, .sky-mist, .firelight { display: none }
   .btn:hover, .card:hover, .notice:hover, .offer:hover { transform: none }
 }
-@media (max-width: 1100px) { .hero-stage::after { mask-position: 49% center } }

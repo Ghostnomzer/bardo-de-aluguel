@@ -33,16 +33,30 @@ document.addEventListener('click', event => {
 matchMedia('(max-width: 950px)').addEventListener('change', () => setMenu(false));
 
 let paused = read('paused', false) === true;
+let restTimer;
+
+function wakeScene() {
+  clearTimeout(restTimer);
+  root.classList.remove('idle');
+  if (mobile.matches && !quiet() && !root.classList.contains('economy')) {
+    restTimer = setTimeout(() => root.classList.add('idle'), 30000);
+  }
+}
+
 function setMotion() {
-  const forced = mobile.matches || reduced.matches;
+  const forced = reduced.matches;
   root.classList.toggle('static', paused || forced);
+  if (paused || forced) {
+    for (const motion of document.getAnimations()) motion.cancel();
+  }
   $$('[data-pause]').forEach(button => {
     button.hidden = forced;
     button.innerHTML = icon(paused ? 'play' : 'pause');
     button.title = paused ? 'Retomar animações' : 'Pausar animações';
     button.setAttribute('aria-label', button.title);
   });
-  if (forced || paused) hero.style.removeProperty('--depth');
+  if (forced || paused || mobile.matches) hero.style.removeProperty('--depth');
+  wakeScene();
 }
 
 $$('[data-pause]').forEach(button => {
@@ -54,7 +68,21 @@ $$('[data-pause]').forEach(button => {
 });
 reduced.addEventListener('change', setMotion);
 mobile.addEventListener('change', setMotion);
+
+function setAmbient() {
+  root.classList.toggle('resting', document.hidden);
+  root.classList.toggle('economy', Boolean(navigator.connection?.saveData));
+  wakeScene();
+}
 setMotion();
+setAmbient();
+// Um único temporizador, sem sondagem de quadros nem trabalho em cada deslocamento.
+document.addEventListener('pointerdown', wakeScene, { passive: true });
+document.addEventListener('keydown', wakeScene);
+document.addEventListener('scrollend', wakeScene, { passive: true });
+document.addEventListener('visibilitychange', setAmbient);
+navigator.connection?.addEventListener?.('change', setAmbient);
+$$('.sky-mist, .hearth i, .wick').forEach(el => paintedDetails.observe(el));
 
 const eye = $('.dragon-eye');
 eye.addEventListener('pointermove', event => {
@@ -207,7 +235,7 @@ function showYear(index) {
     <button class="text-link" aria-haspopup="dialog">Ver ${list.length} publicações de ${year} ${icon('arrow')}</button>`;
   $('button', note).onclick = () => openArchive(year);
   $$('#years button').forEach((btn, i) => btn.setAttribute('aria-pressed', String(i === index)));
-  reveal(note, 300);
+  if (note.closest('.near')) reveal(note, 300);
 }
 archive.forEach(([year], index) => {
   const button = document.createElement('button');
@@ -237,11 +265,12 @@ function syncPosition() {
   const visible = sections.filter(el => el.getBoundingClientRect().top <= limit).at(-1);
   const bottom = document.documentElement.scrollHeight - scrollY - innerHeight < 2;
   highlight(bottom ? 'sobre' : visible?.id || 'inicio');
-  if (!root.classList.contains('static') && scrollY < hero.offsetHeight + 100) {
+  if (!mobile.matches && !quiet() && scrollY < hero.offsetHeight + 100) {
     hero.style.setProperty('--depth', Math.min(10, scrollY * .026) + 'px');
   }
 }
 function schedule() {
+  if (root.classList.contains('idle')) wakeScene();
   if (!frame) frame = requestAnimationFrame(syncPosition);
 }
 window.addEventListener('scroll', schedule, { passive: true });
@@ -272,7 +301,7 @@ function route(hash, init = false, fading = false) {
         focus = useMap ? $('.pin[aria-pressed="true"]') : previousCard;
       }
       focus.focus({ preventScroll: true });
-      if (!init && !fading) animateOnce(stop, [{ opacity: .52 }, { opacity: 1 }], 370);
+      if (!init && !fading && !mobile.matches) animateOnce(stop, [{ opacity: .52 }, { opacity: 1 }], 370);
     }
   }
   syncPosition();
@@ -295,8 +324,8 @@ document.addEventListener('click', event => {
   // A aventura já faz a própria fusão entre pinturas. Ao trocar o conteúdo
   // principal, evite capturar a árvore inteira do catálogo para uma segunda transição.
   const withinPortal = $('#journey').hidden && !hash.startsWith('#aventura/');
-  if (withinPortal && !root.classList.contains('static') && !modal.open &&
-      !header.classList.contains('expanded') && document.startViewTransition && !document.hidden) {
+  if (withinPortal && !mobile.matches && !quiet() && !modal.open &&
+      !header.classList.contains('expanded') && document.startViewTransition) {
     const transition = document.startViewTransition(() => {
       if (location.hash === hash) route(hash, false, true);
     });

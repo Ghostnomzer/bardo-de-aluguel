@@ -9,6 +9,12 @@ const modal = $('#modal');
 const content = $('#modal-content');
 const mobile = window.matchMedia('(max-width: 760px), (pointer: coarse)');
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+const quiet = () => reduced.matches || document.hidden || document.documentElement.classList.contains('static');
+
+// Observe a área da pintura, não a seção inteira com seus textos.
+const paintedDetails = new IntersectionObserver(entries => {
+  for (const entry of entries) entry.target.classList.toggle('in-frame', entry.isIntersecting);
+}, { rootMargin: '-56px 0px 0px' });
 const questAddress = a => new URL('#aventura/' + a.id, $('link[rel="canonical"]').href).href;
 
 function requestArt(scope) {
@@ -21,6 +27,29 @@ function requestArt(scope) {
     img.src = img.dataset.src;
     delete img.dataset.src;
   });
+}
+
+// O gesto complementa as setas. Reserve as bordas para o navegador, a rolagem
+// para a página e os gestos com dois dedos para a ampliação.
+function swipeArt(surface, enabled, move) {
+  let start;
+  surface.addEventListener('touchstart', event => {
+    start = null;
+    if (event.touches.length !== 1 || event.target.closest('a, button, input, textarea')) return;
+    const { clientX: x, clientY: y } = event.touches[0];
+    if (x < 28 || x > innerWidth - 28 || window.visualViewport?.scale > 1.01 || !enabled(y)) return;
+    start = { x, y, scroll: scrollY };
+  }, { passive: true });
+  surface.addEventListener('touchcancel', () => { start = null; }, { passive: true });
+  surface.addEventListener('touchend', event => {
+    const origin = start;
+    start = null;
+    if (!origin || event.touches.length || Math.abs(scrollY - origin.scroll) > 8) return;
+    const { clientX, clientY } = event.changedTouches[0];
+    const dx = clientX - origin.x;
+    if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(clientY - origin.y) * 2) return;
+    move(dx < 0 ? 1 : -1);
+  }, { passive: true });
 }
 
 function escapeText(value) {
@@ -83,10 +112,19 @@ modal.addEventListener('click', event => {
 });
 
 function animateOnce(el, frames, duration = 350, delay = 0) {
-  if (document.documentElement.classList.contains('static') || reduced.matches || mobile.matches) return;
-  return el.animate(frames, { duration, delay, easing: 'ease-out', fill: 'backwards' });
+  if (quiet()) return;
+  const light = mobile.matches;
+  const route = light && el.classList.contains('track-ink');
+  if (light) {
+    // A tinta segue um percurso curto. Nos demais toques, dê retorno imediato.
+    duration = route ? 540 : Math.min(duration, 225);
+    delay = 0;
+  }
+  return el.animate(frames, {
+    duration, delay, easing: route ? 'steps(16, end)' : 'ease-out', fill: 'backwards',
+  });
 }
 
 function reveal(el, duration, delay) {
-  return animateOnce(el, [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'translateY(0)' }], duration, delay);
+  return animateOnce(el, [{ opacity: mobile.matches ? .62 : 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'translateY(0)' }], duration, delay);
 }

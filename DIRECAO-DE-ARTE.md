@@ -36,4 +36,10 @@ Os panoramas da entrada em WebP medem 2160 × 1080 e 1080 × 1920. A taverna e a
 
 ## Movimento e leitura
 
-As transições curtas de navegação, o d20 e a abertura dos capítulos respondem a ações. Os efeitos ambientais ficam restritos às cenas visíveis. A pausa do panorama também vale para as aventuras. Telas estreitas, dispositivos de toque e visitantes com movimento reduzido recebem a composição estática. Abrir uma janela suspende a animação contínua do cenário ao fundo. Os textos e formulários ficam no lugar durante os efeitos de luz e movimento.
+As transições curtas de navegação, o d20 e a abertura dos capítulos respondem a ações. Os efeitos ambientais ficam restritos às cenas visíveis. A pausa do panorama também vale para as aventuras. A opção de movimento reduzido mantém a composição estática. Abrir uma janela suspende a animação contínua do cenário ao fundo. Os textos e formulários ficam no lugar durante os efeitos de luz e movimento.
+
+### Movimento no celular
+
+Na abertura, três aves cruzam o céu acima do vale. Na taverna e na mesa da história, o brilho acompanha as fontes de luz da pintura. Nas aventuras, cada cena usa até dois pequenos elementos em movimento. A posição acompanha o recorte vertical, sem deslocar o panorama na rolagem. O caminho do mapa se desenha ao escolher um sinete, e os capítulos do livro e a agenda respondem ao toque.
+
+A rolagem do d20 usa uma tela de 320 × 320 pixels e dura 460 ms no celular. As cenas saem de atividade fora da tela, com o menu ou uma janela aberta, quando a aba fica em segundo plano e após 30 segundos sem interação. A pausa no cabeçalho tem prioridade sobre a retomada automática.

@@ -17,7 +17,11 @@ As aventuras, as durações e os tamanhos de grupo são sugestões editoriais. O
 
 Use **Ver paisagem** em uma aventura, a lupa de uma gravura ou **Ampliar planta** na oficina para explorar a arte. Clique ou toque na imagem para ampliar. Arraste para percorrer os detalhes. Com o foco na imagem, use Enter ou a barra de espaço para mudar o zoom. As setas percorrem a coleção ou deslocam a imagem ampliada. Esc fecha a janela e devolve o foco ao controle anterior.
 
-A pausa na entrada e nas aventuras vale para o portal inteiro. Em telas estreitas, com ponteiro de toque ou com a preferência do sistema por menos movimento, os cenários ficam estáticos e o resultado do dado aparece imediatamente.
+No celular, deslize para os lados sobre a paisagem ou na galeria para trocar de imagem. Quando a lupa está ligada, arrastar move a imagem. As setas também estão disponíveis.
+
+A pausa vale para o portal inteiro. Ela fica no cabeçalho do celular e na entrada e nas aventuras do computador. A opção fica salva neste navegador. A preferência do sistema por menos movimento desativa as animações e mostra o resultado do dado imediatamente.
+
+Em telas estreitas e dispositivos de toque, só os detalhes visíveis se movem. O cenário descansa após 30 segundos de inatividade e volta com um toque, uma tecla ou a rolagem. Essa retomada respeita a pausa manual. Se o navegador comunicar que a economia de dados está ligada, os efeitos contínuos ficam desativados no celular.
 
 ## Uso e privacidade
 
@@ -56,7 +60,7 @@ Também é possível testar em Chrome ou Edge instalados, definindo `BROWSER_CHA
 | [scripts/library.js](scripts/library.js) | Capítulos do grimório e ficha |
 | [scripts/events.js](scripts/events.js) | Mural, agenda, benefícios e planos |
 | [styles/base.css](styles/base.css) | Cores, fontes, molduras, botões e papel |
-| [styles/motion.css](styles/motion.css) | Efeitos por região e alternativas estáticas |
+| [styles/motion.css](styles/motion.css) | Animações por toque, efeitos leves no celular e alternativas estáticas |
 
 As ilustrações em [assets/art](assets/art) são originais, geradas para este portal e exportadas em WebP sem texto. A prévia de compartilhamento usa JPEG. O selo da lira e a divisória do castelo são vetores originais. O uso das referências visuais é detalhado em [Direção de arte](DIRECAO-DE-ARTE.md).
 
