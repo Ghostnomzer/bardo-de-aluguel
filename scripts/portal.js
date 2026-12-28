@@ -112,7 +112,7 @@ const visible = new IntersectionObserver(entries => {
     if (isIntersecting) target.classList.add('visited');
   });
 }, { threshold: 0.05 });
-[...sections, $('#journey')].forEach(section => visible.observe(section));
+[...sections, $('#journey'), $('footer')].forEach(section => visible.observe(section));
 
 const rollHistory = [];
 let rolling = false;
@@ -120,9 +120,9 @@ function roll(context) {
   if (rolling) return;
   if (!modal.open) {
     openDialog(`
-      <img class="dice-art" src="assets/art/familiar.webp" alt="O gato da taverna espreita um dado vermelho.">
+      <img class="dice-art" src="assets/art/companheiro.webp" alt="O gato da taverna estende a pata entre as miniaturas e o mapa.">
       <div class="dice-panel">
-        <div class="die" aria-hidden="true">${icon('d20')}<strong>?</strong></div>
+        <div class="die" aria-hidden="true">${icon('d20')}<canvas width="420" height="420"></canvas><strong>?</strong></div>
         <h2 id="dialog-title">${context === 'travessia' ? 'Travessia de Lia' : 'Dado da taverna'}</h2>
         <p role="status" id="result"></p>
         <button class="btn primary" id="roll-again">${icon('d20')}Rolar de novo</button>
@@ -135,15 +135,10 @@ function roll(context) {
   rolling = true;
   $('#result').textContent = 'Rolando…';
   $('.die strong').textContent = '?';
-  const motion = animateOnce(die, [
-    { transform: 'translateX(-25px) rotate(-250deg)' },
-    { transform: 'translate(8px,-18px) rotate(-50deg)' },
-    { transform: 'translate(-3px,1px) rotate(15deg)' },
-    { transform: 'none' },
-  ], 610);
+  const motion = dice.toss(die, value);
   function finish() {
-    rolling = false;
     if (!modal.open || !die.isConnected) return;
+    rolling = false;
     rollHistory.unshift(value);
     if (rollHistory.length > 6) rollHistory.pop();
     $('.die strong').textContent = value;
@@ -252,7 +247,7 @@ function schedule() {
 window.addEventListener('scroll', schedule, { passive: true });
 window.addEventListener('resize', schedule);
 
-function route(hash, init = false) {
+function route(hash, init = false, fading = false) {
   if (modal.open) modal.close();
   if (header.classList.contains('expanded')) setMenu(false);
   const entry = adventures.find(item => hash === '#aventura/' + item.id);
@@ -277,7 +272,7 @@ function route(hash, init = false) {
         focus = useMap ? $('.pin[aria-pressed="true"]') : previousCard;
       }
       focus.focus({ preventScroll: true });
-      if (!init) animateOnce(stop, [{ opacity: .52 }, { opacity: 1 }], 370);
+      if (!init && !fading) animateOnce(stop, [{ opacity: .52 }, { opacity: 1 }], 370);
     }
   }
   syncPosition();
@@ -296,10 +291,21 @@ document.addEventListener('click', event => {
     }
     history.pushState({ origin }, '', anchor.hash);
   }
-  route(anchor.hash);
+  const hash = anchor.hash;
+  // A aventura já faz a própria fusão entre pinturas. Ao trocar o conteúdo
+  // principal, evite capturar a árvore inteira do catálogo para uma segunda transição.
+  const withinPortal = $('#journey').hidden && !hash.startsWith('#aventura/');
+  if (withinPortal && !root.classList.contains('static') && !modal.open &&
+      !header.classList.contains('expanded') && document.startViewTransition && !document.hidden) {
+    const transition = document.startViewTransition(() => {
+      if (location.hash === hash) route(hash, false, true);
+    });
+    transition.ready.catch(() => {});
+  } else route(hash);
 });
 history.scrollRestoration = 'manual';
 window.addEventListener('popstate', () => route(location.hash));
+if (location.hash && location.hash !== '#inicio') $('.intro-map').hidden = true;
 route(location.hash, true);
 document.fonts.ready.then(() => {
   if (root.classList.contains('opening-route')) {

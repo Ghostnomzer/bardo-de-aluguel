@@ -1,6 +1,13 @@
-.library.near { background: radial-gradient(ellipse at 50% 20%, #42301e94, #110b07e8), linear-gradient(#1a100aca,#1c100a9c), url('../assets/art/mesa-mini.webp') center/cover }
+.library { background: linear-gradient(#130e0c,#261b13 58%, #150f0b) }
+.library.near::before {
+  content: ""; position: absolute; z-index: -1; inset: 0 0 auto; height: 50vw;
+  background: linear-gradient(90deg, #0c0a0a22, #130e0c5c 29% 71%, #0c0a0a22),
+    url('../assets/art/biblioteca.webp') center top/cover;
+  mask-image: linear-gradient(black 0 77%,transparent); pointer-events: none;
+}
 .library .wrap { max-width: 1110px }
 .grimoire {
+  position: relative; isolation: isolate;
   text-align: left; display: grid; grid-template-columns: 24% 1fr;
   margin: 2.75rem auto 0; padding: 1rem; background: linear-gradient(100deg, #301811, #79472e 16%, #371d15 23%, #1a0b07 25%, #4f2b21 35%, #2a140e);
   border-radius: 12px 18px 18px 12px; border: 2px solid #926037;
@@ -8,8 +15,20 @@
 }
 .binding {
   display: flex; align-items: center; flex-direction: column; gap: 2.2rem;
-  padding: 2.4rem 0; background: linear-gradient(90deg,#2b140ef5,#452119f2 80%,#1a0c09fa),var(--texture) center/415px;
+  position: relative; padding: 2.4rem 0;
+  background: linear-gradient(90deg,#1d0c08f7,#452119eb 13%,#371813ef 80%,#170a08fa),var(--texture) center/415px;
   color: #ffedc6; box-shadow: inset 0 0 0 1px #92613d, inset 0 0 0 5px #290e0799, inset 0 0 0 6px #a9814899;
+}
+.binding::before {
+  content: ""; position: absolute; inset: 10px; border: 1px dashed #d5a95b45; pointer-events: none;
+}
+.binding::after {
+  content: ""; width: 32px; position: absolute; z-index: 1; top: 2%; right: -16px; bottom: 2%;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg,transparent,#260e0396 15%,#9d7142 31%,#ffde9c 42%,#8c5e33 58%,#32150d 76%,transparent) top / 100% 9% no-repeat,
+    linear-gradient(90deg,transparent,#260e0396 15%,#9d7142 31%,#ffde9c 42%,#8c5e33 58%,#32150d 76%,transparent) bottom / 100% 9% no-repeat;
+  mask-image: linear-gradient(to bottom,#000 1%,transparent 1% 1.6%,#000 1.6% 7.3%,transparent 7.3% 8%,#000 8% 92%,transparent 92% 92.7%,#000 92.7% 98.4%,transparent 98.4% 99%,#000 99%);
 }
 .dragon-eye {
   width: 80px; height: 80px; position: relative; display: grid; place-items: center; flex-shrink: 0;
@@ -54,19 +73,51 @@
   --trim: #5a3422; min-width: 0; padding: clamp(2.3rem, 4vw, 3.8rem);
   box-shadow: inset 15px 0 18px -10px #633b1db5, inset 0 0 22px #73441487, 2px 2px #ac8244, 4px 4px #dec593, 6px 6px #63502e;
   transform-origin: left center; scroll-margin-top: 12px;
+  border-radius: 1px 4px 5px 0;
   background-image: linear-gradient(#f3e7c899,#f3e7c889),var(--texture);
+}
+.leaf::after {
+  content: ""; position: absolute; inset: 0; opacity: 0; pointer-events: none;
+  background: linear-gradient(100deg, transparent 33%, #592d0e45 47%, #fff6ccab 50%, #d2a56a4a 54%, transparent 65%);
+  background-size: 300% 100%;
 }
 .leaf[data-view=guia] { --trim: #354e75 }
 .leaf h3 { font-size: clamp(1.48rem, 2.1vw, 2rem); margin: 0 auto 1.4rem; text-align: center }
 .leaf h4 { color: var(--trim); margin-bottom: .6rem }
 .leaf p, .lesson blockquote { line-height: 1.45; font-size: clamp(1.1rem, 1.4vw, 1.2rem) }
-.progress { display: flex; gap: .4rem; margin-top: -1rem; margin-bottom: 1.25rem }
-.progress button { flex: 1; height: 28px; display: grid; align-items: center }
-.progress button::before { content: ""; height: 3px; background: #816d4470 }
-.progress .done::before { background: var(--trim) }
+.progress { display: flex; margin: -.9rem 0 1.35rem; justify-content: space-between }
+.progress button {
+  --track: #8a704c; flex: 1; height: 39px; display: flex; align-items: center;
+  position: relative; color: #684120; font-weight: 650; font-size: 1rem;
+}
+.progress button::before, .progress button::after {
+  content: ""; flex: 1; height: 1px; background: var(--track);
+}
+.progress button:first-child::before, .progress button:last-child::after { opacity: .35 }
+.progress span {
+  width: 31px; height: 31px; display: grid; place-items: center; border: 1px solid currentColor;
+  border-radius: 50%; color: inherit; background: #fbefcf85; line-height: 1;
+}
+.progress button.done { --track: var(--trim); color: #284366 }
+.progress button.done::before, .progress button.done::after { height: 2px }
+.progress .done span { background: #3b4e65; color: #fff2d0; border-color: #223548 }
+.progress [aria-current] span { background: #19324d; box-shadow: 0 0 0 2px #f9e3a5,0 0 0 3px #947341 }
+.progress button:hover span { border-color: #925119; box-shadow: 0 0 0 2px #f4d686,0 0 0 3px #785129 }
 .lesson { display: grid; grid-template-columns: 29% 1fr; align-items: start; gap: 5% }
+.portrait { position: relative }
+.portrait .miniature { position: relative; overflow: hidden; box-shadow: 0 4px 8px #55371d30 }
+.portrait .miniature::after {
+  content: ""; position: absolute; inset: 8px; border: 1px solid #f5d28087;
+  clip-path: polygon(0 0,100% 0,100% 22%,91% 10%,81% 2%,18% 2%,1% 19%,1% 81%,18% 98%,82% 98%,100% 81%,100% 100%,0 100%);
+}
 .portrait img { width: 100%; height: auto; border: 4px double #785333; box-shadow: 0 4px 8px #55371d30; transition: box-shadow .3s }
-.portrait:hover img { box-shadow: 0 4px 18px #8f5c2b88 }
+.portrait:hover .miniature { box-shadow: 0 4px 18px #8f5c2b88 }
+.portrait .miniature img { transition: transform .5s }
+@media (hover:hover) and (pointer:fine) and (min-width:761px) {
+  html:not(.static) .portrait:hover img { transform: scale(1.045) }
+}
+.leaf[data-view=guia] .lesson blockquote { text-wrap: pretty }
+.leaf[data-view=oficina] { --trim: #65311f }
 .portrait figcaption { text-align: center; margin-top: .5rem; font-style: italic; font-size: 1.03rem }
 .lesson blockquote { font-style: italic; margin: 1rem 0; border-left: 2px solid #9a6b36; color: #673622; padding-left: 1rem }
 #lesson-result:not(:empty) { margin-top: .25rem; font-style: italic; color: #553121 }
@@ -74,7 +125,7 @@
 .lesson-actions span { margin-left: auto; font-size: 1rem }
 .leaf .btn { font-size: 1.03rem; min-height: 46px; padding-inline: 1rem }
 .sheet-seal { position: absolute; top: 0; left: 50%; translate: -50% -30% }
-.leaf[data-view="ficha"] { padding-top: 3.45rem; --trim: #67352c }
+.leaf[data-view="ficha"] { padding-top: 3.6rem; --trim: #67352c }
 .leaf[data-view="ficha"] h3 { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em }
 #character { position: relative }
 #character::before {
@@ -102,10 +153,24 @@
   #print-sheet dl > :last-child dd { min-height: 35mm }
 }
 .leaf .privacy { font-size: 1rem }
-.workshop { display: grid; grid-template-columns: 45% 1fr; gap: 5%; align-items: center; margin: 1.5rem 0 .75rem }
-.floor { color: #644728a8; position: relative; width: 100%; max-width: 320px; margin: auto }
+.workshop { display: grid; grid-template-columns: 53% 1fr; gap: 4%; align-items: center; margin: 1.5rem 0 .75rem }
+.floor { position: relative; width: 100%; margin: auto; max-width: 470px }
+.floor > img {
+  width: 100%; height: auto; mix-blend-mode: multiply; filter: contrast(1.06);
+  mask-image: linear-gradient(transparent,#000 4% 96%,transparent), linear-gradient(90deg,transparent,#000 4% 96%,transparent);
+  mask-composite: intersect;
+}
+.floor > svg { position: absolute; inset: 0; width: 100%; pointer-events: none }
+.ink-route { filter: drop-shadow(0 1px 0 #feffc3); stroke-linecap: round }
+.mine-actions { padding-right: 1.8rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .1rem 1.1rem }
+.mine-actions .text-link { text-align: left }
+.mine-actions .icon { flex: none }
 .floor button { position: absolute; translate: -50% -50%; width: 40px; height: 40px; border-radius: 50%; border: 1px solid #623421; color: #512820; background: #f7e5c1; font-weight: 700 }
-.floor button[aria-pressed=true] { background: var(--wine); color: #fff0c1 }
+.floor button { box-shadow: 0 1px 4px #18090491, inset 0 0 0 2px #f5cd85; touch-action: manipulation }
+.floor button:hover { background: #ffe7a8 }
+.floor button[aria-pressed=true] { background: #6f201a; color: #fff0c1; border-color: #6b2c16; box-shadow: 0 0 0 2px #6c281c, inset 0 0 0 2px #f3d499, 0 2px 8px #310d096b }
+#room-note h4 { font-size: 1.02rem }
+#room-note p { font-size: 1.09rem; text-wrap: pretty }
 #room-note { padding: 1.2rem; background: #ac793117; border: 1px solid #9966337a }
 .grimoire { scroll-margin-top: 12px }
 .leaf[data-view=bestiario] { --trim: #503020 }
@@ -128,6 +193,12 @@
   display: grid; grid-template-columns: minmax(0, .89fr) minmax(0,1.11fr); align-items: center;
   gap: clamp(18px, 2vw, 32px); min-height: 310px;
 }
+.plate-zoom { width: 100%; position: relative; cursor: zoom-in }
+.plate-zoom .icon {
+  position: absolute; right: 0; bottom: 0; color: #613922; height: 34px; width: 34px;
+  border: 1px solid #9566358a; border-radius: 50%; padding: 6px; background: #f8e3b9ea;
+}
+.plate-zoom:is(:hover,:focus-visible) .icon { background: #532c1c; color: #ffecb7 }
 #specimen img {
   width: 100%; height: auto; mix-blend-mode: multiply; filter: contrast(1.085);
   mask-image: linear-gradient(transparent,#000 3% 97%,transparent), linear-gradient(90deg,transparent,#000 3% 97%,transparent);
@@ -140,19 +211,41 @@
 .field-notes .text-link { color: var(--tint); margin-top: .8rem; text-align: left }
 @media(max-width: 1000px) {
   .grimoire { grid-template-columns: 1fr; padding: .8rem }
+  .binding::after { display: none }
+  .binding::before { inset: 5px }
   .binding { flex-direction: row; padding: .5rem; gap: .75rem }
   .dragon-eye,.binding-ornament,.chapters button[aria-pressed=true]::after { display: none }
   .chapters { flex-direction: row; gap: 0; justify-content: center }
   .chapters button { padding: .75rem .4rem; justify-content: center; gap: .42rem; flex: 1; white-space: nowrap }
   .leaf { padding: 2.8rem }
 }
+@media(max-width: 1000px) {
+  .library .wrap > h2 { position: relative; isolation: isolate; max-width: 13.5em; margin-inline: auto; text-shadow: 0 1px 3px #0a0605, 0 0 12px #090705 }
+  .library .wrap > h2::before {
+    content: ""; position: absolute; z-index: -1; inset: -.65em -4%; pointer-events: none;
+    background: linear-gradient(transparent, #0d080678 34% 66%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 6% 94%, transparent);
+  }
+  .library .flourish { filter: drop-shadow(0 1px 3px #090604) }
+}
 @media(max-width: 760px) {
+  .library.near::before {
+    height: clamp(245px,64vw,475px);
+    background-size: 100% 100%;
+    mask-image: linear-gradient(#000 54%, transparent);
+  }
   .library .wrap { max-width: 570px }
+  .floor button { width: 36px; height: 36px }
+  .mine-actions { margin-top: .75rem; padding-right: .9rem }
+  .chapters button[aria-pressed=true] { background: linear-gradient(90deg,#81423480,#9a523cb3,#81423480); color: #fff2bd; border-color: #d3a36f }
+  .mine-actions .text-link { font-size: 1rem }
+  .progress { margin-bottom: .85rem }
+  .leaf .lesson-actions { margin-top: 1rem }
   .grimoire { margin-top: 1.7rem; grid-template-columns: minmax(0,1fr); padding: .5rem }
   .binding { padding-inline: .45rem }
   .chapters { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)) }
   .chapters button { font-size: 1rem; padding: .65rem .25rem }
-  .leaf { padding: 2.75rem 1.5rem 2.55rem }
+  .leaf { padding: 3.1rem 1.5rem 2.7rem; --corner: 42px }
   .lesson, .workshop { display: block }
   .portrait { width: 33%; float: right; margin: 0 0 .5rem .7rem }
   .portrait figcaption { font-size: .89rem; line-height: 1.2 }
@@ -174,7 +267,10 @@
   .lesson-actions span { position:absolute; height:1px; overflow:hidden; width:1px; clip-path:inset(50%) }
 }
 @media(max-width: 390px) {
-  .leaf { padding-inline: 1.25rem }
+  .leaf { padding-inline: 1.25rem; --corner: 39px }
+  .leaf h3 { font-size: clamp(1.26rem, 6vw, 1.45rem); text-wrap: balance }
+  .leaf h4 { font-size: 1.06rem }
+  .sheet-seal { width: 44px; height: auto }
   .lesson-actions .btn { font-size: .95rem; padding-inline: .6rem }
   .chapters button { font-size: .95rem; gap: .25rem }
   .chapters .icon { width: 1.08em }

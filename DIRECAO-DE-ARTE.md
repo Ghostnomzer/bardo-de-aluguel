@@ -6,27 +6,27 @@ As 38 publicações orientam um único portal. A aplicação diferencia o conte�
 
 | Estudos | Aplicação |
 | --- | --- |
-| 01, 02, 17, 18 | Abertura com cavaleiro, bandeira, montanhas e castelo. A luz alterna entre dia e crepúsculo, com composições independentes em retrato e paisagem. |
+| 01, 02, 17, 18 | Abertura com cavaleiro, bandeira, montanhas e castelo. A luz alterna entre dia e crepúsculo, com composições independentes em retrato e paisagem. A lira aparece no estandarte e a ponta do tecido se move com o vento. |
 | 35 | Mapa original com montanhas e rosa dos ventos. O mapa da abertura dá lugar ao panorama. Em Aventuras, sete sinetes ativam os caminhos que partem da taverna e revelam a carta de cada destino. |
 | 36, 38 | Medalhão vetorial com lira, folhas, geometria de dado e anéis de metal. A marca é uma criação para o portal. |
-| 03, 07, 11, 22 | Taverna iluminada por velas. O quadro mantém a madeira e a moldura quando as sugestões dão lugar aos encontros futuros da agenda. |
-| 32 | Dado de vinte faces, miniaturas e gato ilustrado. O dado só rola sob comando e mantém os últimos resultados da visita. |
-| 04, 23 | **A Coroa de Sal** leva a uma corte submersa, com ruínas, coroa, guardião e luz azul. |
-| 08, 25 | **A Hora Roubada** passa do papel claro para uma rua escura coberta pela névoa. |
+| 03, 07, 11, 22 | Taverna iluminada pelo fogo da lareira, pelos lampiões e pelas pequenas chamas das velas. O quadro mantém a madeira e a moldura quando as sugestões dão lugar aos encontros futuros da agenda. |
+| 32 | Dado de vinte faces, miniaturas e gato ilustrado. O d20 tridimensional salta sobre a mesa e para com o resultado voltado para o visitante. A rolagem depende de um clique ou toque e mantém o histórico da visita. |
+| 04, 23 | **A Coroa de Sal** leva a uma corte submersa, com ruínas, coroa, guardião, bolhas e luz azul. |
+| 08, 25 | **A Hora Roubada** passa do papel claro para uma rua escura coberta pela névoa e iluminada pela lanterna. |
 | 09, 10 | **O Portal das Cinzas** usa pedra azul, guardiões, metal gasto e uma fonte central de luz. |
-| 13 | **O Farol à Deriva** explora o mar, com ícone de âncora, ondas e uma silhueta de navio. |
-| 21 | **O Vale das Luas** usa ruínas geométricas e névoa violeta. |
-| 27 | **O Último Martelo** combina pedra, fogo e cobre. O roteiro remete ao mapa da oficina. |
-| 28 | **O Cervo de Vidro** combina folhagem, verde escuro, luz âmbar e uma criatura das matas. |
-| 26 | A galeria tem controles, indicadores clicáveis e passagem manual entre sete cenários. |
+| 13 | **O Farol à Deriva** explora o mar, com ícone de âncora, reflexos nas ondas, navio e farol. |
+| 21 | **O Vale das Luas** usa ruínas geométricas, névoa violeta e um anel giratório em volta do portal. |
+| 27 | **O Último Martelo** combina pedra, fogo, cobre e brasas que sobem da forja. O roteiro remete ao mapa da oficina. |
+| 28 | **O Cervo de Vidro** combina folhas que caem entre as árvores, verde escuro, luz âmbar e uma criatura das matas. |
+| 26 | A galeria tem controles, indicadores clicáveis e passagem manual entre sete cenários. A opção **Ver paisagem** revela a pintura completa e permite explorar detalhes com a lupa. |
 | 14, 16, 29 | O guia em quatro passos tem filete azul de progresso, retrato original de Lia e um exemplo em que o resultado do d20 determina como termina a travessia. |
 | 06, 37 | A ficha combina campos reais, grade tênue, selo, cavaleiro e dragão em cantos opostos. A impressão retém a identidade sobre papel branco e permite anotações com várias páginas. |
-| 12, 15 | A oficina reúne planta, rota em tinta e anotações para cada uma das quatro salas. |
-| 31, 34 | O grimório com margem de couro traz sete gravuras de história natural, pistas do mestre, metal gravado e um olho que reflete o mouse dentro do medalhão. |
-| 19, 20 | O calendário destaca a data atual. Os formatos de jogo têm texto em HTML e preços sob consulta. |
+| 12, 15 | Na oficina, a planta ilustrada da Mina dos Sinos combina uma rota em tinta com anotações para cada uma das quatro salas. A lupa abre o mapa inteiro. |
+| 31, 34 | Entre estantes e instrumentos de astronomia, o grimório com lombada de couro traz sete gravuras ampliáveis de história natural, pistas do mestre, metal gravado e um olho que acompanha o ponteiro dentro do medalhão. |
+| 19, 20 | O calendário destaca a data atual e separa os detalhes da agenda com um friso de fases da Lua. Os formatos de jogo têm texto em HTML e preços sob consulta. |
 | 05, 30 | Um bilhete ilustrado permite convidar o grupo. O brilho na borda ocorre uma vez ao abrir o convite. Uma breve comemoração aparece ao salvar um encontro novo. |
 | 24 | Cinco benefícios em blocos numerados. |
-| 33 | A mesa vista de cima abriga a história e a busca nas publicações de 2020 a 2024. No celular, livro e vela ficam acima do acervo, e os dados e miniaturas abaixo. |
+| 33 | A mesa vista de cima abriga a história e a busca nas publicações de 2020 a 2024. Uma marca em tinta identifica o ano selecionado. No celular, livro e vela ficam acima do acervo, e os dados e miniaturas abaixo. |
 
 ## Cores e materiais
 
@@ -36,4 +36,4 @@ Os panoramas da entrada em WebP medem 2160 × 1080 e 1080 × 1920. A taverna e a
 
 ## Movimento e leitura
 
-As transições curtas de navegação, o d20 e a abertura dos capítulos respondem a ações. Os efeitos ambientais ficam restritos às cenas visíveis. A pausa do panorama também vale para as aventuras. Telas estreitas, dispositivos de toque e visitantes com movimento reduzido recebem a composição estática. As alterações de luz representam o vento na bandeira e a variação das velas, sem deslocar títulos e formulários.
+As transições curtas de navegação, o d20 e a abertura dos capítulos respondem a ações. Os efeitos ambientais ficam restritos às cenas visíveis. A pausa do panorama também vale para as aventuras. Telas estreitas, dispositivos de toque e visitantes com movimento reduzido recebem a composição estática. Abrir uma janela suspende a animação contínua do cenário ao fundo. Os textos e formulários ficam no lugar durante os efeitos de luz e movimento.
