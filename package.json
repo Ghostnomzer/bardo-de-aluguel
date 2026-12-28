@@ -1,0 +1,14 @@
+{
+  "name": "bardo-de-aluguel",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Portal estático de RPG de mesa do Bardo de Aluguel",
+  "scripts": {
+    "test": "node --test tests/portal.test.cjs",
+    "start": "node tests/server.cjs"
+  },
+  "devDependencies": {
+    "axe-core": "4.14.1",
+    "playwright": "1.62.1"
+  }
+}

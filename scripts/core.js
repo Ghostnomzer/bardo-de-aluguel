@@ -1,0 +1,79 @@
+'use strict';
+
+const $ = (selector, scope = document) => scope.querySelector(selector);
+const $$ = (selector, scope = document) => [...scope.querySelectorAll(selector)];
+const icon = name => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+const corners = '<span class="corners" aria-hidden="true"></span>';
+const contact = '<a class="btn wine" target="_blank" rel="noopener noreferrer" href="https://www.instagram.com/bardodealuguel/">Falar com o Bardo ' + icon('external') + '</a>';
+const modal = $('#modal');
+const content = $('#modal-content');
+const mobile = window.matchMedia('(max-width: 760px), (pointer: coarse)');
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+function escapeText(value) {
+  const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  return String(value).replace(/[&<>"']/g, ch => entities[ch]);
+}
+
+function read(key, fallback) {
+  try {
+    return JSON.parse(localStorage.getItem('bardo.' + key)) ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function save(key, value) {
+  try {
+    localStorage.setItem('bardo.' + key, JSON.stringify(value));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function download(file, type, body) {
+  const url = URL.createObjectURL(new Blob([body], { type }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = file;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+
+let toastTimer;
+function notify(message) {
+  clearTimeout(toastTimer);
+  $('#toast').textContent = message;
+  toastTimer = setTimeout(() => { $('#toast').textContent = ''; }, 4000);
+}
+
+// WebKit pode não focar botões clicados. O diálogo deve devolver o foco a quem o abriu.
+document.addEventListener('click', event => {
+  const opener = event.target.closest('[aria-haspopup="dialog"]');
+  if (opener && !modal.open) opener.focus({ preventScroll: true });
+}, true);
+
+function openDialog(html, paper = true) {
+  content.innerHTML = paper ? `<div class="paper dialog-page">${corners}${html}</div>` : html;
+  modal.showModal();
+  modal.scrollTop = 0;
+}
+
+$('.close', modal).addEventListener('click', () => modal.close());
+modal.addEventListener('click', event => {
+  if (event.target !== modal) return;
+  const { left, right, top, bottom } = modal.getBoundingClientRect();
+  if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) modal.close();
+});
+
+function animateOnce(el, frames, duration = 350, delay = 0) {
+  if (document.documentElement.classList.contains('static') || reduced.matches || mobile.matches) return;
+  return el.animate(frames, { duration, delay, easing: 'ease-out', fill: 'backwards' });
+}
+
+function reveal(el, duration, delay) {
+  return animateOnce(el, [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'translateY(0)' }], duration, delay);
+}

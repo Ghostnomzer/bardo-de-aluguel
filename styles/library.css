@@ -1,0 +1,131 @@
+.library.near { background: radial-gradient(ellipse at 50% 20%, #42301e94, #110b07e8), linear-gradient(#1a100aca,#1c100a9c), url('../assets/art/mesa.webp') center/cover }
+.library .wrap { max-width: 1110px }
+.grimoire {
+  text-align: left; display: grid; grid-template-columns: 24% 1fr;
+  margin: 2.75rem auto 0; padding: 1rem; background: linear-gradient(100deg, #301811, #79472e 16%, #371d15 23%, #1a0b07 25%, #4f2b21 35%, #2a140e);
+  border-radius: 12px 18px 18px 12px; border: 2px solid #926037;
+  box-shadow: 0 16px 35px 2px #070303b5, inset 0 0 0 4px #331511, inset 0 0 0 5px #b5804f;
+}
+.binding {
+  display: flex; align-items: center; flex-direction: column; gap: 2.2rem;
+  padding: 2.4rem 0; background: linear-gradient(90deg,#2b140ef5,#452119f2 80%,#1a0c09fa),var(--texture) center/415px;
+  color: #ffedc6; box-shadow: inset 0 0 0 1px #92613d, inset 0 0 0 5px #290e0799, inset 0 0 0 6px #a9814899;
+}
+.dragon-eye {
+  width: 80px; height: 80px; position: relative; display: grid; place-items: center; flex-shrink: 0;
+  background: repeating-conic-gradient(#d69b46 0deg, #4b2b11 5deg, #e7bd61 10deg);
+  border-radius: 50%; box-shadow: 0 0 0 1px #160807, 0 0 0 3px #a47027, 0 4px 16px 4px #170705;
+}
+.dragon-eye span {
+  display: grid; place-items: center; width: 75%; height: 75%; border: 2px solid #815522;
+  border-radius: 75% 0 75% 0; transform: rotate(45deg); box-shadow: 0 0 3px 3px #26120a;
+  background: radial-gradient(#fff1bd, #ff9631 19%, #a42a0f 43%, #230603 72%);
+}
+.dragon-eye span::before {
+  content: ""; position: absolute; width: 20%; height: 82%; background: #1a0908;
+  border-radius: 100%; transform: rotate(-45deg); transition: transform .28s;
+}
+.dragon-eye span::after {
+  content: ""; width: 22%; height: 16%; border-radius: 50%; background: #ffefbda3;
+  position: absolute; left: 22%; top: 30%; transition: translate .28s;
+}
+@media(hover:hover) and (pointer:fine) {
+  .dragon-eye:hover span::before { transform: rotate(-45deg) scaleX(.56) }
+  .dragon-eye:hover span::after { translate: 3px -2px }
+}
+.chapters { width: 100%; display: flex; flex-direction: column; gap: .25rem }
+.chapters button {
+  position: relative; display: flex; align-items: center; text-align: left; gap: .8em;
+  padding: .9rem .7rem .9rem 10%; font-weight: 550; font-size: clamp(1.05rem, 1.4vw, 1.22rem);
+  border-block: 1px solid transparent;
+}
+.chapters .icon, .binding-ornament { color: var(--light) }
+.chapters button:hover { background: #fff1a713 }
+.chapters button[aria-pressed=true] {
+  color: #ffe098; border-block-color: #ae7545;
+  background: linear-gradient(90deg,#81423489,#82423166 70%, #65271730);
+}
+.chapters button[aria-pressed=true]::after {
+  content: ""; position: absolute; top: calc(50% - 5px); right: 15px; width: 10px; height: 10px;
+  transform: rotate(45deg); box-shadow: 0 0 0 1px #70412b, 0 0 0 2px #bf9053; background: var(--light);
+}
+.binding-ornament { opacity: .7; margin-block: auto .25rem; font-size: 1.65rem }
+.leaf {
+  --trim: #5a3422; min-width: 0; padding: clamp(2.3rem, 4vw, 3.8rem);
+  box-shadow: inset 15px 0 18px -10px #633b1db5, inset 0 0 22px #73441487, 2px 2px #ac8244, 4px 4px #dec593, 6px 6px #63502e;
+  transform-origin: left center; scroll-margin-top: 12px;
+  background-image: linear-gradient(#f3e7c899,#f3e7c889),var(--texture);
+}
+.leaf[data-view=guia] { --trim: #354e75 }
+.leaf h3 { font-size: clamp(1.48rem, 2.1vw, 2rem); margin: 0 auto 1.4rem; text-align: center }
+.leaf h4 { color: var(--trim); margin-bottom: .6rem }
+.leaf p, .lesson blockquote { line-height: 1.45; font-size: clamp(1.1rem, 1.4vw, 1.2rem) }
+.progress { display: flex; gap: .4rem; margin-top: -1rem; margin-bottom: 1.25rem }
+.progress button { flex: 1; height: 28px; display: grid; align-items: center }
+.progress button::before { content: ""; height: 3px; background: #816d4470 }
+.progress .done::before { background: var(--trim) }
+.lesson { display: grid; grid-template-columns: 29% 1fr; align-items: start; gap: 5% }
+.portrait img { width: 100%; height: auto; border: 4px double #785333; box-shadow: 0 4px 8px #55371d30; transition: box-shadow .3s }
+.portrait:hover img { box-shadow: 0 4px 18px #8f5c2b88 }
+.portrait figcaption { text-align: center; margin-top: .5rem; font-style: italic; font-size: 1.03rem }
+.lesson blockquote { font-style: italic; margin: 1rem 0; border-left: 2px solid #9a6b36; color: #673622; padding-left: 1rem }
+.lesson-actions { gap: 1rem; display: flex; margin-top: 1.5rem; align-items: center }
+.lesson-actions span { margin-left: auto; font-size: 1rem }
+.leaf .btn { font-size: 1.03rem; min-height: 46px; padding-inline: 1rem }
+#character { position: relative }
+#character::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background-image: linear-gradient(#80512113 1px,transparent 1px),linear-gradient(90deg,#80512113 1px,transparent 1px);
+  background-size: 22px 22px;
+}
+#character input, #character textarea { border: 0; border-bottom: 1px solid #5c3b26; background: #fff5dc7a }
+::placeholder { color: #66533d; opacity: 1 }
+#clear-hero { margin-left: auto }
+.leaf .privacy { font-size: 1rem }
+.workshop { display: grid; grid-template-columns: 45% 1fr; gap: 5%; align-items: center; margin: 1.5rem 0 .75rem }
+.floor { color: #644728a8; position: relative; width: 100%; max-width: 320px; margin: auto }
+.floor button { position: absolute; translate: -50% -50%; width: 40px; height: 40px; border-radius: 50%; border: 1px solid #623421; color: #512820; background: #f7e5c1; font-weight: 700 }
+.floor button[aria-pressed=true] { background: var(--wine); color: #fff0c1 }
+#room-note { padding: 1.2rem; background: #ac793117; border: 1px solid #9966337a }
+.beasts-intro { margin-bottom: 1.4rem }
+.beasts details { border-block-start: 1px solid #7354317a }
+.beasts summary { display: flex; justify-content: space-between; align-items: center; font: 700 1.1rem var(--title); padding: .9rem .2rem; color: #582e20 }
+.beasts summary::-webkit-details-marker { display: none }
+.beasts details[open] summary .icon { transform: rotate(180deg) }
+.beasts details>div { display: flow-root; padding-bottom: .8rem }
+.beasts img { width: 33%; height: auto; float: right; margin: 0 0 1rem 1.2rem; border: 3px double #815536 }
+.beasts p+p { margin-top: .65rem }
+@media(max-width: 1000px) {
+  .grimoire { grid-template-columns: 1fr; padding: .8rem }
+  .binding { flex-direction: row; padding: .5rem; gap: .75rem }
+  .dragon-eye,.binding-ornament,.chapters button[aria-pressed=true]::after { display: none }
+  .chapters { flex-direction: row; gap: 0; justify-content: center }
+  .chapters button { padding: .75rem .4rem; justify-content: center; gap: .42rem; flex: 1; white-space: nowrap }
+  .leaf { padding: 2.8rem }
+}
+@media(max-width: 760px) {
+  .library .wrap { max-width: 570px }
+  .grimoire { margin-top: 1.7rem; grid-template-columns: minmax(0,1fr); padding: .5rem }
+  .binding { padding-inline: .45rem }
+  .chapters { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)) }
+  .chapters button { font-size: 1rem; padding: .65rem .25rem }
+  .leaf { padding: 2.75rem 1.5rem 2.55rem }
+  .lesson, .workshop { display: block }
+  .portrait { width: 33%; float: right; margin: 0 0 .5rem .7rem }
+  .portrait figcaption { font-size: .89rem; line-height: 1.2 }
+  .lesson-actions { clear: both; gap: .75rem; justify-content: space-between; flex-wrap: wrap }
+  .lesson-actions .btn { padding-inline: .8rem; font-size: 1rem }
+  .lesson-actions .text-link { font-size: 1rem }
+  #clear-hero { margin-left: 0 }
+  #room-note { margin-top: 1.2rem }
+  .beasts img { width: 100%; float: none; margin: 0 0 1rem }
+}
+@media(max-width: 480px) {
+  .lesson-actions span { position:absolute; height:1px; overflow:hidden; width:1px; clip-path:inset(50%) }
+}
+@media(max-width: 390px) {
+  .leaf { padding-inline: 1.25rem }
+  .lesson-actions .btn { font-size: .95rem; padding-inline: .6rem }
+  .chapters button { font-size: .95rem; gap: .25rem }
+  .chapters .icon { width: 1.08em }
+}
