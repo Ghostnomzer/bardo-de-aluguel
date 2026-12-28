@@ -18,6 +18,15 @@ const library = (() => {
       'Antes da partida, conversem sobre o tom da aventura, os temas que preferem evitar e como pedir uma pausa. Escolham um roteiro e uma data juntos.'],
   ];
   let step = 0;
+  let crossing = '';
+
+  function recordRoll(value) {
+    crossing = value >= 11 ? 'Lia cruza pelas pedras com a mochila a salvo.' :
+      'Lia alcança a outra margem, mas a correnteza leva a mochila.';
+    const result = $('#lesson-result');
+    if (result) result.textContent = 'd20 · ' + value + ' — ' + crossing;
+    return crossing;
+  }
 
   function guide() {
     const [title, text, example, note] = steps[step];
@@ -27,15 +36,17 @@ const library = (() => {
       </div>
       <div class="lesson">
         <figure class="portrait">
-          <img src="assets/art/vigia.webp" alt="Lia, arqueira de capa verde e broche de folha." width="1086" height="1448" loading="lazy">
+          <img data-src="assets/art/vigia.webp" alt="Lia, arqueira de capa verde e broche de folha." width="1086" height="1448">
           <figcaption>Lia, vigia da mata</figcaption>
         </figure>
         <div>
           <h4>${title}</h4>
-          <p>${text}</p>
+          <p>${step === 3 && crossing ? crossing + ' O cervo olha para o grupo. Pergunte a outra pessoa o que ela faz em seguida.' : text}</p>
           <blockquote>“${example}”</blockquote>
           <p>${note}</p>
-          ${step === 2 ? `<button class="text-link" aria-haspopup="dialog" data-roll>${icon('d20')}Testar com o d20</button>` : ''}
+          ${step === 2 ? `<button class="text-link" aria-haspopup="dialog" data-roll="travessia">${icon('d20')}Testar com o d20</button>
+            <p id="lesson-result">${crossing}</p>` : ''}
+          ${step === 3 ? `<a class="text-link" href="#aventura/floresta">Seguir o cervo ${icon('arrow')}</a>` : ''}
         </div>
       </div>
       <div class="lesson-actions">
@@ -57,6 +68,7 @@ const library = (() => {
   };
   function sheet() {
     return `
+      <img src="assets/icons/selo.svg" width="52" height="52" alt="" class="seal sheet-seal">
       <form id="character">
         <div class="form-grid">
           ${Object.entries(fields).map(([key, [label, placeholder]], n) => `
@@ -69,11 +81,34 @@ const library = (() => {
         <div class="form-actions">
           <button class="btn wine" type="submit">${icon('save')}Salvar ficha</button>
           <button class="text-link" type="button" id="export-hero">${icon('download')}Baixar ficha</button>
+          <button class="text-link" type="button" id="print-hero">${icon('print')}Imprimir</button>
           <button class="text-link" type="button" id="clear-hero" aria-haspopup="dialog">Limpar</button>
         </div>
         <p class="privacy" id="hero-status" role="status">${dirty ? 'Há alterações para salvar.' : 'Uma ficha por navegador. Baixe uma cópia antes de trocar de personagem.'}</p>
       </form>`;
   }
+
+  function preparePrint() {
+    const form = $('#character');
+    if (!form || form.closest('[hidden]') || modal.open) return;
+    const values = new FormData(form);
+    const sheet = document.createElement('article');
+    sheet.id = 'print-sheet';
+    sheet.innerHTML = `
+      <header>
+        <img src="assets/icons/selo.svg" width="66" height="66" alt="">
+        <div><strong>Bardo de Aluguel</strong><h2>Ficha de personagem</h2></div>
+      </header>
+      <dl>
+        ${Object.entries(fields).map(([key,[label]]) =>
+          `<div><dt>${label}</dt><dd>${escapeText(values.get(key) || '')}</dd></div>`).join('')}
+      </dl>`;
+    $('#print-sheet')?.remove();
+    document.body.append(sheet);
+  }
+
+  window.addEventListener('beforeprint', preparePrint);
+  window.addEventListener('afterprint', () => $('#print-sheet')?.remove());
 
   function wireSheet() {
     const form = $('#character');
@@ -101,6 +136,10 @@ const library = (() => {
       const lines = Object.entries(fields).map(([key, [label]]) => label + '\n' + (character[key] || '—'));
       download('ficha-de-personagem.txt', 'text/plain;charset=utf-8', ['Bardo de Aluguel', ...lines].join('\n\n'));
     });
+    $('#print-hero').onclick = () => {
+      preparePrint();
+      window.print();
+    };
     $('#clear-hero').addEventListener('click', () => {
       openDialog(`<h2 id="dialog-title">Limpar a ficha?</h2>
         <p>Esta ação apaga os campos e a cópia salva neste navegador.</p>
@@ -155,23 +194,64 @@ const library = (() => {
     reveal($('#room-note'), 230);
   }
 
-  const creatures = [
-    ['floresta', 'Cervo de vidro', 'Guarda a memória da floresta. Os chifres vibram ao ouvir uma mentira e projetam o caminho mais seguro na água.', 'Ofereça uma lembrança querida. O cervo só a devolve quando você regressa ao bosque.'],
-    ['corte', 'Sentinela de sal', 'Vigia um reino sob as ondas. Quando se aproxima, a água ganha o gosto de uma lágrima e os cardumes param no ar.', 'Esconda o metal das armas. A sentinela interpreta o brilho das lâminas como um desafio.'],
-    ['masmorra', 'Duplo de cinza', 'Imita a voz e os passos de um viajante que ainda não chegou. Remonta o próprio corpo com a fuligem das tochas.', 'Peça que conte uma memória da infância. Ele conhece o futuro da pessoa, mas nunca o passado.'],
-  ];
+  let creature = creatures[0];
+
   function bestiary() {
-    return `<p class="beasts-intro">Três criaturas para usar na sua mesa. Abra uma entrada para descobrir como encontrá-las.</p>
-      <div class="beasts">${creatures.map(([id, title, desc, clue], i) =>
-        `<details name="creatures" ${!i ? 'open' : ''}>
-          <summary>${title}${icon('down')}</summary>
-          <div>
-            <img loading="lazy" src="assets/art/${id}-mini.webp" alt="${adventures.find(a => a.id === id).alt}" width="760" height="428">
-            <p>${desc}</p><p><strong>Na mesa</strong> — ${clue}</p>
-            <a class="text-link" href="#aventura/${id}">Abrir aventura ${icon('arrow')}</a>
-          </div>
-        </details>`).join('')}</div>`;
+    return `
+      <div class="beasts">
+        <div class="specimens" role="group" aria-label="Criaturas das sete aventuras">
+          ${creatures.map(({ title, region }) => {
+            const a = adventures.find(item => item.id === region);
+            return `<button data-creature="${region}" aria-label="${title}" title="${title}" aria-controls="specimen"
+              aria-pressed="${creature.region === region}">${icon(a.icon)}</button>`;
+          }).join('')}
+        </div>
+        <div id="specimen" aria-live="polite" aria-atomic="true"></div>
+      </div>`;
   }
+
+  function drawCreature() {
+    const { region, plate, title, alt, description, clue } = creature;
+    const a = adventures.find(item => item.id === region);
+    const specimen = $('#specimen');
+    $$('.specimens button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.creature === region)));
+    specimen.dataset.region = region;
+    specimen.innerHTML = `
+      <figure>
+        <img width="640" height="640" src="assets/art/gravura-${plate}.webp" alt="${alt}">
+        <figcaption>Gravura ${creatures.indexOf(creature) + 1} de ${creatures.length}</figcaption>
+      </figure>
+      <div class="field-notes">
+        <h4>${title}</h4>
+        <p>${description}</p>
+        <p class="clue"><strong>Pista para o mestre</strong> ${clue}</p>
+        <a href="#aventura/${region}" class="text-link">${a.title} ${icon('arrow')}</a>
+      </div>`;
+    animateOnce(specimen, [{ opacity: .42 }, { opacity: 1 }], 280);
+  }
+
+  function showCreature(region) {
+    creature = creatures.find(item => item.region === region) || creatures[0];
+    if (chapter !== 'bestiario') show('bestiario');
+    else drawCreature();
+  }
+
+  leaf.addEventListener('click', event => {
+    const button = event.target.closest('[data-creature]');
+    if (!button) return;
+    showCreature(button.dataset.creature);
+    history.replaceState(null, '', '#bestiario/' + creature.region);
+  });
+
+  leaf.addEventListener('keydown', event => {
+    const buttons = $$('.specimens button');
+    const i = buttons.indexOf(event.target);
+    if (i === -1 || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+    event.preventDefault();
+    const next = buttons[(i + (event.key === 'ArrowRight' ? 1 : -1) + buttons.length) % buttons.length];
+    next.focus();
+    next.click();
+  });
 
   let chapter = 'guia';
   const renderers = { guia: guide, ficha: sheet, oficina: workshop, bestiario: bestiary };
@@ -183,7 +263,9 @@ const library = (() => {
     leaf.dataset.view = next;
     leaf.innerHTML = `${corners}<h3 id="page-title">${titles[next]}</h3>${renderers[next]()}`;
     if (next === 'ficha') wireSheet();
+    if (next === 'bestiario') drawCreature();
     if (next === 'oficina') showRoom(room);
+    if (leaf.closest('.near')) requestArt(leaf);
     animateOnce(leaf, [
       { opacity: .65, transform: 'perspective(1400px) rotateY(-6deg)' },
       { opacity: 1, transform: 'perspective(1400px) rotateY(0)' },
@@ -208,10 +290,17 @@ const library = (() => {
       showRoom(Number(data.room));
     } else {
       if (modal.open) modal.close();
-      if (target.matches('a[href="#biblioteca"]') && data.chapter === 'guia') step = 0;
+      if (!target.matches('a')) {
+        if (data.chapter === 'bestiario') history.replaceState(null, '', '#bestiario/' + creature.region);
+        else if (location.hash.startsWith('#bestiario/')) history.replaceState(null, '', '#biblioteca');
+      }
+      if (target.matches('a[href="#biblioteca"]') && data.chapter === 'guia') {
+        step = 0;
+        crossing = '';
+      }
       show(data.chapter, !target.matches('a') && (mobile.matches || leaf.contains(target)));
     }
   });
   show(chapter);
-  return { show };
+  return { show, showCreature, recordRoll };
 })();

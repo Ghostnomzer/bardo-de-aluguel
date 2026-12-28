@@ -7,7 +7,7 @@ As 38 publicações orientam um único portal. A aplicação diferencia o conte�
 | Estudos | Aplicação |
 | --- | --- |
 | 01, 02, 17, 18 | Abertura com cavaleiro, bandeira, montanhas e castelo. A luz alterna entre dia e crepúsculo, com composições independentes em retrato e paisagem. |
-| 35 | Mapa original, com caminhos, montanhas e rosa dos ventos. A rota da abertura dá lugar ao panorama. A cartografia volta ao fundo da galeria e do calendário. |
+| 35 | Mapa original com montanhas e rosa dos ventos. O mapa da abertura dá lugar ao panorama. Em Aventuras, sete sinetes ativam os caminhos que partem da taverna e revelam a carta de cada destino. |
 | 36, 38 | Medalhão vetorial com lira, folhas, geometria de dado e anéis de metal. A marca é uma criação para o portal. |
 | 03, 07, 11, 22 | Taverna iluminada por velas. O quadro mantém a madeira e a moldura quando as sugestões dão lugar aos encontros futuros da agenda. |
 | 32 | Dado de vinte faces, miniaturas e gato ilustrado. O dado só rola sob comando e mantém os últimos resultados da visita. |
@@ -19,20 +19,20 @@ As 38 publicações orientam um único portal. A aplicação diferencia o conte�
 | 27 | **O Último Martelo** combina pedra, fogo e cobre. O roteiro remete ao mapa da oficina. |
 | 28 | **O Cervo de Vidro** combina folhagem, verde escuro, luz âmbar e uma criatura das matas. |
 | 26 | A galeria tem controles, indicadores clicáveis e passagem manual entre sete cenários. |
-| 14, 16, 29 | A introdução ao RPG é um guia em quatro passos com filete azul de progresso e retrato original de Lia. |
-| 06, 37 | A ficha usa campos reais sobre papel com grade tênue, selo, cavaleiro e dragão em cantos opostos. |
+| 14, 16, 29 | O guia em quatro passos tem filete azul de progresso, retrato original de Lia e um exemplo em que o resultado do d20 determina como termina a travessia. |
+| 06, 37 | A ficha combina campos reais, grade tênue, selo, cavaleiro e dragão em cantos opostos. A impressão retém a identidade sobre papel branco e permite anotações com várias páginas. |
 | 12, 15 | A oficina reúne planta, rota em tinta e anotações para cada uma das quatro salas. |
-| 31, 34 | O grimório com margem de couro traz bestiário, metal gravado e um olho de dragão que responde ao mouse. |
+| 31, 34 | O grimório com margem de couro traz sete gravuras de história natural, pistas do mestre, metal gravado e um olho que reflete o mouse dentro do medalhão. |
 | 19, 20 | O calendário destaca a data atual. Os formatos de jogo têm texto em HTML e preços sob consulta. |
-| 05, 30 | Uma breve comemoração com pontos de luz aparece ao salvar um encontro novo. |
+| 05, 30 | Um bilhete ilustrado permite convidar o grupo. O brilho na borda ocorre uma vez ao abrir o convite. Uma breve comemoração aparece ao salvar um encontro novo. |
 | 24 | Cinco benefícios em blocos numerados. |
-| 33 | A mesa vista de cima abriga a história e as publicações de 2020 a 2024. |
+| 33 | A mesa vista de cima abriga a história e a busca nas publicações de 2020 a 2024. No celular, livro e vela ficam acima do acervo, e os dados e miniaturas abaixo. |
 
 ## Cores e materiais
 
 A base é couro `#17130F`, tinta `#2D231B`, pergaminho `#E3D0A0`, papel claro `#F3E7C8`, ouro antigo `#C4A34A` e ouro luminoso `#E9CB72`. Vinho, azul marítimo, verde, violeta, azul de masmorra e cobre identificam os temas. Tons mais escuros da mesma família mantêm a leitura sobre papel.
 
-Os panoramas da entrada em WebP medem 2160 × 1080 e 1080 × 1920. As aventuras têm miniaturas próprias para que a imagem maior só carregue ao abrir o destino. As paisagens, as texturas e os ornamentos são independentes dos textos.
+Os panoramas da entrada em WebP medem 2160 × 1080 e 1080 × 1920. A taverna e a mesa também têm composições verticais. A divisória vetorial com castelo, ponte e sol do estudo 18 liga o catálogo ao grimório. As aventuras têm miniaturas próprias para que a imagem maior só carregue ao abrir o destino. As paisagens, as texturas e os ornamentos são independentes dos textos.
 
 ## Movimento e leitura
 

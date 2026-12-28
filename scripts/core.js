@@ -9,6 +9,19 @@ const modal = $('#modal');
 const content = $('#modal-content');
 const mobile = window.matchMedia('(max-width: 760px), (pointer: coarse)');
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+const questAddress = a => new URL('#aventura/' + a.id, $('link[rel="canonical"]').href).href;
+
+function requestArt(scope) {
+  $$('source[data-srcset]', scope).forEach(source => {
+    source.srcset = source.dataset.srcset;
+    delete source.dataset.srcset;
+  });
+  $$('img[data-src]', scope).forEach(img => {
+    if (img.closest('[hidden]')) return;
+    img.src = img.dataset.src;
+    delete img.dataset.src;
+  });
+}
 
 function escapeText(value) {
   const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -59,7 +72,7 @@ document.addEventListener('click', event => {
 function openDialog(html, paper = true) {
   content.innerHTML = paper ? `<div class="paper dialog-page">${corners}${html}</div>` : html;
   modal.showModal();
-  modal.scrollTop = 0;
+  content.scrollTop = 0;
 }
 
 $('.close', modal).addEventListener('click', () => modal.close());

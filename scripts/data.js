@@ -95,6 +95,52 @@ const adventures = [
   },
 ];
 
+// Cada gravura tem uma pista que o mestre pode oferecer sem revelar o desfecho.
+const creatures = [
+  {
+    region: 'floresta', plate: 'cervo', title: 'Cervo de vidro',
+    alt: 'Um cervo branco com galhadas de cristal e um olho cor de mel.',
+    description: 'O guardião do bosque bebe a água em que se refletem as aldeias perdidas. Quando alguém mente, ouve-se um tilintar entre os galhos.',
+    clue: 'Peça a cada pessoa que conte uma lembrança da aldeia. A cada história verdadeira, uma nova pegada de luz aparece na margem.',
+  },
+  {
+    region: 'mar', plate: 'tartaruga', title: 'Tartaruga-farol',
+    alt: 'Uma tartaruga marinha carrega uma ilha com um farol e uma escada de pedra no casco.',
+    description: 'Os mapas registram a mesma ilha em sete lugares. A cada lua nova, a tartaruga acorda, espreguiça as nadadeiras e leva o farol para outra baía.',
+    clue: 'Descreva o cais subindo e descendo antes de a onda chegar. Um marinheiro atento percebe que a ilha respira.',
+  },
+  {
+    region: 'misterio', plate: 'corvo', title: 'Corvo da meia-noite',
+    alt: 'Um corvo de penas violetas segura no bico a chave dourada de um relógio.',
+    description: 'Enquanto a cidade dorme, ele recolhe as frases que ninguém terminou de dizer. A chave presa a seu bico dá corda ao relógio da torre.',
+    clue: 'Comece uma frase e pare no meio. O corvo só responde a quem aceita ouvi-lo terminar a frase com a voz de outro morador.',
+  },
+  {
+    region: 'corte', plate: 'sentinela', title: 'Sentinela de sal',
+    alt: 'Uma sentinela de escamas azuis, olhos rubros e coroa de cristais de sal.',
+    description: 'Vigia um reino sob as ondas. Quando se aproxima, a água ganha o gosto de uma lágrima e os cardumes ficam imóveis.',
+    clue: 'Faça a sentinela erguer o tridente sempre que uma lâmina refletir a luz. Embainhar as armas abre o caminho para uma conversa.',
+  },
+  {
+    region: 'forja', plate: 'salamandra', title: 'Salamandra de brasa',
+    alt: 'Uma salamandra escura com escamas de carvão e espinhos acesos como brasas.',
+    description: 'Mora nas juntas das máquinas antigas. Para se alimentar, encosta a língua no ferro e tira dele o calor. A cauda brilha com o fogo que guardou.',
+    clue: 'Uma fileira de rebites frios leva até a engrenagem travada. Ofereça à salamandra uma peça em brasa e veja o que ela faz com o calor.',
+  },
+  {
+    region: 'masmorra', plate: 'duplo', title: 'Duplo de cinza',
+    alt: 'O rosto de uma figura encapuzada se desfaz em cinzas sob a luz de dois olhos dourados.',
+    description: 'Imita a voz e os passos de um viajante que ainda não chegou. Remonta o próprio corpo com a fuligem das tochas.',
+    clue: 'Deixe o duplo antecipar um gesto de alguém à mesa. Se perguntarem por uma memória de infância, ele se cala. Só conhece o futuro.',
+  },
+  {
+    region: 'vale', plate: 'mariposa', title: 'Mariposa das luas',
+    alt: 'Uma mariposa violeta de asas longas tem duas luas douradas desenhadas nas asas.',
+    description: 'Passa o dia fechada entre as páginas dos livros. À noite, abre as asas, e cada uma de suas luas mostra o sonho de uma pessoa diferente.',
+    clue: 'Mostre duas lembranças incompatíveis do mesmo lugar. Sobrepostas, as asas revelam uma passagem que só existia nos sonhos.',
+  },
+];
+
 const archive = [
   ['2020', 'Os primeiros dados', 'Em abril, o emblema dourado apareceu ao lado das primeiras fichas, dos dados e de um mapa aberto sobre a mesa.'],
   ['2021', 'Noites em Porto Perigo', 'Em janeiro, uma mesa de piratas levou os aventureiros de bar em bar pelas ruas de Porto Perigo.'],

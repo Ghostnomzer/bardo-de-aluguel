@@ -24,7 +24,7 @@ const planner = (() => {
     const notices = [...upcoming, ...suggestions].slice(0, 2);
     $('#notices').innerHTML = notices.map((entry, i) => {
       const info = entry.id ? 'Minha agenda · ' + longDate(dateOf(entry.date)) + ', ' + entry.time : entry.note;
-      return '<button class="notice" aria-haspopup="dialog" data-notice="' + i + '">' + icon(entry.symbol || 'calendar') +
+      return '<button class="notice" aria-haspopup="dialog" data-notice="' + i + '">' + icon(entry.id ? 'calendar' : entry.symbol) +
         '<span><strong>' + escapeText(entry.title) + '</strong><small>' + info + '</small></span>' + icon('right') + '</button>';
     }).join('');
     $$('.notice').forEach((button, i) => {
@@ -132,6 +132,62 @@ const planner = (() => {
     download('mesa-' + item.date + '.ics', 'text/calendar;charset=utf-8', lines.map(fold).join('\r\n') + '\r\n');
   }
 
+  function invitation(item, form) {
+    const when = format(dateOf(item.date), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    const length = item.hours + (item.hours === '1' ? ' hora' : ' horas');
+    const adventure = adventures.find(a => a.title.toLowerCase() === item.title.toLowerCase());
+    const url = adventure ? questAddress(adventure) : '';
+    const message = ['Vamos jogar RPG?', item.title, when + ', às ' + item.time, 'Duração de ' + length, url].filter(Boolean).join('\n');
+    const heading = $('#dialog-title');
+    const previous = heading.textContent;
+    const panel = document.createElement('div');
+    panel.className = 'invitation';
+    form.hidden = true;
+    heading.textContent = 'Convite para a mesa';
+    panel.innerHTML = `
+      <div class="letter">
+        <img src="assets/art/${adventure?.id || 'taverna'}-mini.webp" width="760" height="428" alt="">
+        <div>
+          ${icon('letter')}
+          <p>Vamos jogar RPG?</p>
+          <h3>${escapeText(item.title)}</h3>
+          <p>${when}, às ${item.time}</p>
+          <p>Duração de ${length}</p>
+          ${url ? '<a href="' + url + '" target="_blank" rel="noopener noreferrer">' + icon('compass') + ' Ver a aventura</a>' : ''}
+        </div>
+      </div>
+      <p class="privacy">O convite inclui os dados acima, sem as suas anotações. Copie o texto para enviar ao grupo.</p>
+      <div class="form-actions">
+        <button class="btn wine" id="copy-invite">${icon('copy')}Copiar convite</button>
+        <button class="text-link" id="back-invite">${icon('left')}Voltar ao encontro</button>
+      </div>
+      <p role="status" id="invite-status"></p>
+      <label id="manual-copy" hidden>Selecione e copie o convite<textarea readonly rows="6"></textarea></label>`;
+    form.after(panel);
+    content.scrollTop = 0;
+    $('#copy-invite').focus({ preventScroll: true });
+    $('#back-invite').onclick = () => {
+      heading.textContent = previous;
+      panel.remove();
+      form.hidden = false;
+      $('#preview-invite').focus();
+    };
+    $('#copy-invite').onclick = async () => {
+      const status = $('#invite-status', panel);
+      try {
+        await navigator.clipboard.writeText(message);
+        status.textContent = 'Convite copiado.';
+      } catch {
+        const fallback = $('#manual-copy', panel);
+        fallback.hidden = false;
+        const field = $('textarea', fallback);
+        field.value = message;
+        field.focus();
+        field.select();
+      }
+    };
+  }
+
   function edit(entry = {}) {
     const id = entry.id || Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
     openDialog(`
@@ -147,9 +203,10 @@ const planner = (() => {
           <label class="wide">Duração em horas<input name="hours" type="number" min="1" max="24" step="1" required value="${escapeText(entry.hours || 3)}"></label>
           <label class="wide">Anotações<textarea name="notes" maxlength="800" rows="2" placeholder="Local, participantes e materiais">${escapeText(entry.notes || '')}</textarea></label>
         </div>
-        <p class="privacy">Esta é a sua agenda pessoal. Combine datas, vagas e valores diretamente com o Bardo.</p>
+        <p class="privacy">Agenda pessoal. Combine vagas e valores com o Bardo. O arquivo .ics inclui as anotações.</p>
         <div class="form-actions">
           <button class="btn wine" type="submit">${icon('save')}Salvar encontro</button>
+          <button class="text-link" type="button" id="preview-invite">${icon('letter')}Ver convite</button>
           <button class="text-link" type="button" id="export-event">${icon('download')}Baixar .ics</button>
           ${entry.id ? '<button type="button" class="text-link" id="delete-event">Excluir</button>' : ''}
         </div>
@@ -180,6 +237,10 @@ const planner = (() => {
     $('#export-event').onclick = () => {
       const item = values();
       if (item) exportCalendar(item);
+    };
+    $('#preview-invite').onclick = () => {
+      const item = values();
+      if (item) invitation(item, form);
     };
     if (entry.id) {
       $('#delete-event').onclick = () => {

@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="190" viewBox="0 0 1800 190" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="wine" x2="0" y2="1">
+      <stop stop-color="#351813" stop-opacity="0"/>
+      <stop offset=".43" stop-color="#67201a" stop-opacity=".76"/>
+      <stop offset=".84" stop-color="#c25227"/>
+      <stop offset="1" stop-color="#f99b40"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop stop-color="#ffda72"/><stop offset=".35" stop-color="#ef913b" stop-opacity=".86"/>
+      <stop offset="1" stop-color="#c93916" stop-opacity="0"/>
+    </radialGradient>
+    <path id="fir" d="M0 0l-3 13 2-1-5 10 3-1-6 10 6-2-8 13 9-3v7H2v-7l9 3-7-13 5 2-6-10 4 1-6-10 2 1Z"/>
+    <g id="pine">
+      <use href="#fir"/><use href="#fir" transform="translate(13 14) scale(.72)"/>
+      <use href="#fir" transform="translate(-14 8) scale(.85)"/><use href="#fir" transform="translate(-27 19) scale(.57)"/>
+    </g>
+    <g id="spire">
+      <path d="M-7 0v-35l-2-4v-3h-2l7-17 4-15 4 15 7 17H9v3l-2 4V0Z"/>
+      <path fill="#ffb858" d="M-4-29h2v6h-2zm6 0h2v6H2z"/>
+    </g>
+    <path id="bridge" fill-rule="evenodd" d="M0 0h26v44h-4V20Q13-3 4 20v24H0Z"/>
+  </defs>
+  <path d="M0 0h1800v190H0z" fill="url(#wine)"/>
+  <ellipse cx="1200" cy="148" rx="510" ry="152" fill="url(#glow)"/>
+  <circle cx="1190" cy="120" r="35" fill="#ffce64"/>
+  <path d="M0 83l70 14 140-18 98 44 126-28 35 9 38-2 101 35 122-26 107 21 59-10 47 18 56-7 65 18 136-14 145 4 99-36 63 4 98-40 95 20 100-22v123H0Z" fill="#742424" opacity=".58"/>
+  <path d="M0 109l45-23 100 39 52-19 34 6 89 25 45-12 120 27 25-8 55 9 76-10 57 14 53-4 127 16 171-51 22 8 61 15 29-6 47 11 122-33 30 5 49-27 89 3 13-8 129-4 170-37v145H0Z" fill="#48181b" opacity=".79"/>
+  <g fill="#211112">
+    <g transform="translate(1117 119)">
+      <use href="#bridge"/><use href="#bridge" x="26"/><use href="#bridge" x="52"/><use href="#bridge" x="78"/>
+      <use href="#bridge" x="104"/><use href="#bridge" x="130"/>
+    </g>
+    <circle cx="1186" cy="96" r="3"/>
+    <path d="M1183 99l-8 10-5 2 10 1 2-2-2 9h3l3-8 3 8h3l-4-13 5 2 1-2-6-7zM1194 101l-2 18h1l3-18z"/>
+    <path d="M1239 126l25-21 24-5 15-15 40 3 11 9 81 20v73H1220z"/>
+    <g transform="translate(1304 107)">
+      <path d="M-45 8v-27l9 3v-17l17 2v-26h24v25l19-2v20h18V9Z"/>
+      <use href="#spire" transform="translate(-35 -9) scale(.52)"/>
+      <use href="#spire" transform="translate(-14 -14) scale(.78)"/>
+      <use href="#spire" transform="translate(2 -22) scale(1.03)"/>
+      <use href="#spire" transform="translate(19 -17) scale(.68)"/>
+      <use href="#spire" transform="translate(28 -4) scale(.63)"/>
+      <use href="#spire" transform="translate(42 0) scale(.47)"/>
+      <path d="M-16-26h28v-13h-3v4H5v-4H1v4h-4v-4h-4v4h-6v-4h-3Z"/>
+      <path d="M1-92v-15h2v1q12 6 26 1-6 5-13 5l9 5q-9 0-22-6v9z"/>
+      <path fill="#f4a547" d="M-18-22h2v6h-2zm14 1h2v5h-2zm6 0h2v5H2zm15-2h2v4h-2zm11 6h1v4h-1z"/>
+    </g>
+    <path d="M0 92l182 48 84-6 13 8 151 15 29-13 54-7 28 8 45-2 110 21 72-1 38-8 78 6 96 17 65-18 41-25 35-28 17 27 63 24 20-4 29-21 83 1 172-53 162 32 159-47v124H0Z"/>
+    <use href="#pine" x="98" y="92"/><use href="#pine" x="161" y="108"/>
+    <use href="#pine" x="251" y="100"/><use href="#pine" x="486" y="100"/><use href="#pine" x="519" y="102"/>
+    <use href="#pine" x="855" y="124"/><use href="#pine" x="1060" y="117"/>
+    <use href="#pine" transform="translate(1093 109) scale(.6)"/>
+    <use href="#pine" x="1421" y="71"/><use href="#pine" x="1548" y="61"/>
+    <use href="#pine" x="1753" y="37"/>
+  </g>
+  <g fill="#120d0a">
+    <path d="M0 109l112 44 105-26 98 31 58-7 26 14 106 6 86-16 130 14 66-5 190 17 142-7 34-9 129-3 146-40 134-8 34-10 75 6 81-10 48-13v103H0Z"/>
+    <use href="#pine" transform="translate(54 52) scale(1.98)"/>
+    <use href="#pine" transform="translate(130 88) scale(1.5)"/>
+    <use href="#pine" transform="translate(183 84) scale(1.46)"/>
+    <use href="#pine" transform="translate(215 48) scale(2)"/>
+    <use href="#pine" transform="translate(242 70) scale(1.77)"/>
+    <use href="#pine" x="288" y="110"/><use href="#pine" x="368" y="117"/>
+    <use href="#pine" x="597" y="117"/><use href="#pine" x="701" y="137"/>
+    <use href="#pine" transform="translate(878 144) scale(.78)"/>
+    <use href="#pine" transform="translate(1337 113) scale(.95)"/>
+    <use href="#pine" transform="translate(1391 86) scale(1.18)"/>
+    <use href="#pine" transform="translate(1460 72) scale(1.37)"/>
+    <use href="#pine" transform="translate(1499 64) scale(1.57)"/>
+    <use href="#pine" transform="translate(1598 51) scale(1.54)"/>
+    <use href="#pine" transform="translate(1648 60) scale(1.34)"/>
+    <use href="#pine" transform="translate(1701 24) scale(2.16)"/>
+    <use href="#pine" transform="translate(1768 23) scale(1.83)"/>
+  </g>
+  <path fill="#401817" d="M1074 72q7-2 13 2 4-7 12-6-7 2-12 10-4-5-13-6m-10-13q6-1 10 1 4-6 11-5-7 1-10 9-4-4-11-5m-21 21q4-2 8 1 4-4 9-4-6 3-9 7-4-4-8-4"/>
+</svg>

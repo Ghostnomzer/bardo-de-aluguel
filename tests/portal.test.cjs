@@ -12,9 +12,12 @@ const { serve } = require('./server.cjs');
 
 let browser, server, site;
 before(async () => {
-  server = serve().listen(0, '127.0.0.1');
-  await once(server, 'listening');
-  site = 'http://127.0.0.1:' + server.address().port + '/';
+  if (process.env.TEST_URL) site = new URL(process.env.TEST_URL).href;
+  else {
+    server = serve().listen(0, '127.0.0.1');
+    await once(server, 'listening');
+    site = 'http://127.0.0.1:' + server.address().port + '/';
+  }
   const engine = { chromium, firefox, webkit }[process.env.BROWSER || 'chromium'];
   browser = await engine.launch({ channel: process.env.BROWSER_CHANNEL || undefined });
 });
@@ -30,7 +33,7 @@ async function open(t, hash = '', width = 1366, options = {}, url = site) {
     ...options,
   });
   const errors = [];
-  page.setDefaultTimeout(9000);
+  page.setDefaultTimeout(process.env.TEST_URL ? 35000 : 18000);
   page.on('pageerror', e => errors.push(e.message));
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   page.on('response', response => {
@@ -141,7 +144,17 @@ test('grimório, ficha, rascunho, download, planta e bestiário', async t => {
   for (let step = 1; step <= 3; step++) {
     await page.click('.lesson-actions .btn');
     assert.equal(await page.locator('.progress [aria-current]').getAttribute('data-step'), String(step));
+    if (step === 2) {
+      await page.click('.lesson [data-roll]');
+      await page.waitForFunction(() => Number(document.querySelector('.die strong').textContent) > 0);
+      const value = Number(await page.innerText('.die strong'));
+      const outcome = value >= 11 ? 'com a mochila a salvo' : 'a correnteza leva a mochila';
+      assert((await page.innerText('#result')).includes(outcome));
+      await page.keyboard.press('Escape');
+      assert((await page.innerText('#lesson-result')).includes(outcome));
+    }
   }
+  assert.match(await page.innerText('.lesson'), /Lia (cruza|alcança)/);
   await page.click('.lesson-actions [data-chapter="ficha"]');
   await page.fill('[name="name"]', 'Íris <aprendiz> & Cia');
   await page.fill('[name="notes"]', 'Uma ponte e dois sinos.');
@@ -151,8 +164,9 @@ test('grimório, ficha, rascunho, download, planta e bestiário', async t => {
     assert((await page.locator('#room-note h4').innerText()).startsWith((i + 1) + '.'));
   }
   await page.click('.chapters [data-chapter="bestiario"]');
-  await page.locator('summary').nth(1).click();
-  assert.equal(await page.locator('.beasts details[open]').count(), 1);
+  await page.locator('[data-creature]').nth(1).click();
+  assert.equal(await page.locator('[data-creature][aria-pressed=true]').count(), 1);
+  assert.equal(await page.locator('#specimen h4').innerText(), 'Tartaruga-farol');
   await page.click('.chapters [data-chapter="ficha"]');
   assert.match(await page.inputValue('[name="name"]'), /<aprendiz>/);
   await page.click('#character [type="submit"]');
@@ -229,10 +243,200 @@ test('planos sem ofertas históricas, cinco benefícios e 38 referências distin
   assert(links.every(link => /^https:\/\/www\.instagram\.com\/p\/[\w-]{11}\/$/.test(link)));
 });
 
+test('mapa, sete rotas, atalhos e retorno ao destino selecionado', async t => {
+  const page = await open(t, '', 1366, { reducedMotion: 'reduce' });
+  await page.click('.map-link');
+  await page.waitForSelector('#atlas-map');
+  const pins = page.locator('.pin');
+  assert.equal(await pins.count(), 7);
+  const paths = new Set();
+  for (const pin of await pins.all()) {
+    const region = await pin.getAttribute('data-region');
+    await pin.click();
+    assert.equal(await pin.getAttribute('aria-pressed'), 'true');
+    assert.equal(new URL(page.url()).hash, '#mapa/' + region);
+    assert.equal(await page.locator('#destination a').getAttribute('href'), '#aventura/' + region);
+    await page.locator('#destination img').evaluate(img => img.decode());
+    paths.add(await page.locator('.track-ink').getAttribute('d'));
+  }
+  assert.equal(paths.size, 7);
+  await page.locator('.pin[aria-pressed=true]').press('ArrowRight');
+  assert.equal(await page.evaluate(() => document.activeElement.dataset.region), 'floresta');
+  await page.click('.pin[data-region="forja"]');
+  await page.reload();
+  await page.waitForSelector('#destination [data-region="forja"]');
+  await page.click('#destination a');
+  await page.waitForSelector('.region-bg.ready');
+  assert.equal(await page.locator('.back').getAttribute('href'), '#mapa/forja');
+  await page.click('#plan-quest');
+  assert.equal(await page.inputValue('[name="hours"]'), '4');
+  await page.keyboard.press('Escape');
+  await page.click('#following');
+  await page.click('.back');
+  assert.equal(await page.evaluate(() => document.activeElement.dataset.region), 'masmorra');
+  assert(await page.locator('#cards').isHidden());
+  await page.click('.atlas-modes a[href="#aventuras"]');
+  await page.waitForSelector('.card img');
+  await page.locator('.card img').first().evaluate(img => img.decode());
+  assert(await page.locator('#atlas-map').isHidden());
+});
+
+test('mapa responsivo sem rótulos sobrepostos e com alternativa estática', async t => {
+  const page = await open(t, '#mapa/misterio', 390, { reducedMotion: 'reduce' });
+  for (const [width, height] of [[320,568],[320,640],[355,700],[375,812],[390,844],[430,932],[540,720],[768,1024],[980,750],[1024,768],[1180,810],[1440,900],[1920,1080]]) {
+    await page.setViewportSize({width,height});
+    const issues = await page.evaluate(() => {
+      const chart = document.querySelector('.chart').getBoundingClientRect();
+      const positions = [...document.querySelectorAll('.pin, .origin')].map(el => {
+        const pin = el.getBoundingClientRect();
+        const label = el.querySelector('span')?.getBoundingClientRect() || pin;
+        return [Math.min(pin.left,label.left),pin.top,Math.max(pin.right,label.right),label.bottom];
+      });
+      const bad = [];
+      positions.forEach(([l,t,r,b], i) => {
+        if (l < chart.left || r > chart.right || t < chart.top || b > chart.bottom) bad.push('limite ' + i);
+        if (positions.slice(i+1).some(([x,y,s,u]) => x < r && s > l && t < u && b > y)) bad.push('sobreposição ' + i);
+      });
+      if (document.documentElement.scrollWidth > innerWidth) bad.push('largura');
+      if (document.getAnimations().length) bad.push('animação');
+      return bad;
+    });
+    assert.deepEqual(issues, [], 'tela ' + width + 'x' + height + ' ' + issues.join(' '));
+  }
+});
+
+test('sete gravuras, pistas de mestre e ligação de cada criatura à sua aventura', async t => {
+  const page = await open(t, '#bestiario/mar', 390, { reducedMotion: 'reduce' });
+  assert.equal(await page.locator('#specimen').getAttribute('data-region'), 'mar');
+  const plates = new Set();
+  for (const button of await page.locator('[data-creature]').all()) {
+    const id = await button.getAttribute('data-creature');
+    await button.click();
+    assert.equal(await page.locator('#specimen a').getAttribute('href'), '#aventura/' + id);
+    assert.equal(await page.locator('#specimen h4').textContent(), await button.getAttribute('aria-label'));
+    assert((await page.locator('#specimen .clue').textContent()).length > 60);
+    const src = await page.locator('#specimen img').evaluate(async img => {
+      await img.decode();
+      return img.naturalWidth === 640 && img.alt ? img.src : null;
+    });
+    assert(src);
+    plates.add(src);
+  }
+  assert.equal(plates.size, 7);
+  await page.locator('[data-creature][aria-pressed=true]').press('ArrowRight');
+  assert.equal(await page.locator('#specimen').getAttribute('data-region'), 'floresta');
+  await page.click('#specimen a');
+  await page.waitForSelector('.region-bg.ready');
+  assert.equal(await page.locator('.back').getAttribute('href'), '#bestiario/floresta');
+  await page.click('.back');
+  await page.click('[data-creature="corte"]');
+  await page.reload();
+  await page.waitForSelector('#specimen[data-region="corte"]');
+  await page.click('#specimen a');
+  await page.click('.journey-links a[href^="#mapa"]');
+  assert.equal(await page.locator('.pin[aria-pressed=true]').getAttribute('data-region'), 'corte');
+  await page.goBack();
+  await page.click('.journey-links a[href^="#bestiario"]');
+  assert.equal(await page.locator('#specimen').getAttribute('data-region'), 'corte');
+});
+
+test('link direto sem baixar paisagens de outras seções nem copiar dados pessoais', async t => {
+  const page = await open(t, '#aventura/forja', 390, { reducedMotion: 'reduce' });
+  await page.waitForSelector('.region-bg.ready');
+  const unrelated = await page.evaluate(() => performance.getEntriesByType('resource')
+    .map(entry => entry.name).filter(path => /\/(reino|taverna|mesa|vigia|gravura)(\.|-)/.test(new URL(path).pathname)));
+  assert.deepEqual(unrelated, []);
+  await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }));
+  await page.click('#share-quest');
+  assert.equal(await page.inputValue('#share-url'), 'https://ghostnomzer.github.io/bardo-de-aluguel/#aventura/forja');
+  await page.keyboard.press('Escape');
+  await page.click('#read-quest');
+  await page.click('.guide-body [data-chapter="oficina"]');
+  assert(await page.locator('.workshop').isVisible());
+});
+
+test('convite não inclui notas pessoais e preserva os dados de edição', async t => {
+  const page = await open(t, '#aventura/mar', 375, { reducedMotion: 'reduce' });
+  await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', {
+    value: { writeText: async text => { window.copied = text; } },
+  }));
+  await page.click('#share-quest');
+  assert.equal(await page.evaluate(() => window.copied), 'https://ghostnomzer.github.io/bardo-de-aluguel/#aventura/mar');
+  await page.click('#plan-quest');
+  await page.fill('[name="notes"]', 'Notas particulares do mestre');
+  await page.fill('[name="date"]', '2031-10-18');
+  await page.fill('[name="time"]', '20:35');
+  await page.fill('[name="hours"]', '1');
+  await page.click('#preview-invite');
+  await page.click('#copy-invite');
+  const invitation = await page.evaluate(() => window.copied);
+  assert.match(invitation, /O Farol à Deriva/);
+  assert.match(invitation, /18 de outubro de 2031, às 20:35/);
+  assert.match(invitation, /Duração de 1 hora\n/);
+  assert(invitation.endsWith('#aventura/mar'));
+  assert(!invitation.includes('particulares'));
+  assert.equal(await page.evaluate(() => localStorage.getItem('bardo.agenda')), null);
+  await page.click('#back-invite');
+  assert.equal(await page.inputValue('[name="notes"]'), 'Notas particulares do mestre');
+  await page.fill('[name="title"]', 'Missão <secreta> & Cia');
+  await page.evaluate(() => { navigator.clipboard.writeText = async () => { throw new Error('bloqueado'); }; });
+  await page.click('#preview-invite');
+  await page.click('#copy-invite');
+  const fallback = await page.inputValue('#manual-copy textarea');
+  assert(fallback.includes('Missão <secreta> & Cia'));
+  assert(!fallback.includes('particulares') && !fallback.includes('#aventura'));
+  await page.click('#back-invite');
+  await page.click('#event-form [type="submit"]');
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('bardo.agenda'))[0].notes), 'Notas particulares do mestre');
+});
+
+test('busca no acervo por nome, ano e termos sem acento', async t => {
+  const page = await open(t, '#sobre', 360, { reducedMotion: 'reduce' });
+  await page.click('#search-archive');
+  const records = page.locator('.archive-list a');
+  assert.equal(await records.count(), 38);
+  await page.fill('#archive-query', 'construindo 2022');
+  assert.equal(await records.count(), 3);
+  await page.fill('#archive-query', 'PURPURA');
+  assert.equal(await records.count(), 1);
+  assert.match(await records.first().textContent(), /Vale Púrpura/);
+  await page.selectOption('#archive-year', '2023');
+  assert.equal(await records.count(), 0);
+  await page.click('#reset-search');
+  assert.equal(await records.count(), 38);
+  await records.last().scrollIntoViewIfNeeded();
+  const close = await page.locator('dialog .close').boundingBox();
+  assert(close.y > 0 && close.y < 300);
+  await page.click('dialog .close');
+  assert(await page.locator('dialog').isHidden());
+});
+
+test('ficha pronta para impressão, com acentos e notas longas', async t => {
+  const page = await open(t, '#biblioteca', 1280, { reducedMotion: 'reduce' });
+  await page.click('.chapters [data-chapter="ficha"]');
+  await page.fill('#character [name="name"]', 'Áurea <a vigia>');
+  const note = 'Uma trilha entre os salgueiros.\n'.repeat(68);
+  await page.fill('#character textarea', note);
+  await page.evaluate(() => { window.print = () => window.dispatchEvent(new Event('beforeprint')); });
+  await page.click('#print-hero');
+  await page.emulateMedia({ media: 'print' });
+  assert.equal(await page.locator('#print-sheet dd').first().textContent(), 'Áurea <a vigia>');
+  assert.equal(await page.locator('#print-sheet dd').last().textContent(), note);
+  assert(await page.locator('#print-sheet').isVisible());
+  assert(await page.locator('#topbar').isHidden());
+  await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+  await page.emulateMedia({ media: 'screen' });
+  assert.equal(await page.locator('#print-sheet').count(), 0);
+  assert.equal(await page.inputValue('#character textarea'), note);
+});
+
 test('auditoria de acessibilidade no portal, no celular e nas janelas', async t => {
   const page = await open(t, '', 1366, { reducedMotion: 'reduce' });
   await scan(page);
   await page.setViewportSize({ width: 360, height: 800 });
+  await page.click('.map-link');
+  await scan(page);
+  await page.click('.atlas-modes a[href="#aventuras"]');
   await page.click('.menu-toggle');
   await scan(page);
   await page.click('#nav [href="#biblioteca"]');
@@ -241,6 +445,12 @@ test('auditoria de acessibilidade no portal, no celular e nas janelas', async t 
     await scan(page);
   }
   await page.click('#add-event');
+  await scan(page);
+  await page.fill('[name="title"]', 'O Cervo de Vidro');
+  await page.click('#preview-invite');
+  await scan(page);
+  await page.keyboard.press('Escape');
+  await page.click('#search-archive');
   await scan(page);
   await page.keyboard.press('Escape');
   await page.click('.card:first-child');
@@ -252,7 +462,7 @@ test('auditoria de acessibilidade no portal, no celular e nas janelas', async t 
   await scan(page);
 });
 
-test('abertura local direta sem servidor', async t => {
+test('abertura local direta sem servidor', { skip: Boolean(process.env.TEST_URL) }, async t => {
   const file = pathToFileURL(resolve(__dirname, '..', 'index.html')).href;
   const page = await open(t, '', 1280, {}, file);
   await page.click('.hero-buttons .primary');
