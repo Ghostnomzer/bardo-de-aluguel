@@ -1,5 +1,5 @@
 /* As coordenadas de luz seguem o recorte de cada pintura. */
-.hero { overflow: clip }
+.hero, .firelight { overflow: clip }
 .standard, .hearth, .fx { display: none }
 @media (prefers-reduced-motion: no-preference) and (min-width:761px) and (pointer:fine) {
   ::view-transition-group(root), ::view-transition-new(root), ::view-transition-old(root) {
