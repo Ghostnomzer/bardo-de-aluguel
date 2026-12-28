@@ -32,11 +32,11 @@ const library = (() => {
     const [title, text, example, note] = steps[step];
     return `
       <div class="progress" aria-label="Etapa ${step + 1} de ${steps.length}">
-        ${steps.map((_, n) => `<button class="${n <= step ? 'done' : ''}" data-step="${n}" aria-label="Etapa ${n + 1}" ${step === n ? 'aria-current="step"' : ''}></button>`).join('')}
+        ${steps.map((_, n) => `<button class="${n <= step ? 'done' : ''}" data-step="${n}" aria-label="Etapa ${n + 1}" ${step === n ? 'aria-current="step"' : ''}><span aria-hidden="true">${n + 1}</span></button>`).join('')}
       </div>
       <div class="lesson">
         <figure class="portrait">
-          <img data-src="assets/art/vigia.webp" alt="Lia, arqueira de capa verde e broche de folha." width="1086" height="1448">
+          <div class="miniature"><img data-src="assets/art/vigia.webp" alt="Lia, arqueira de capa verde e broche de folha." width="1086" height="1448"></div>
           <figcaption>Lia, vigia da mata</figcaption>
         </figure>
         <div>
@@ -168,23 +168,21 @@ const library = (() => {
       <p>Desenhe a masmorra em duas etapas. Primeiro, conecte os lugares. Depois, dê a cada sala uma escolha e uma consequência. Explore a planta da Mina dos Sinos.</p>
       <div class="workshop">
         <div class="floor" role="group" aria-label="Salas da Mina dos Sinos">
-          <svg viewBox="0 0 300 220" aria-hidden="true">
-            <defs><pattern id="grid" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M0 12V0H12" stroke="currentColor" fill="none" opacity=".34"/></pattern></defs>
-            <g stroke="currentColor" stroke-width="3" fill="url(#grid)">
-              <path d="M12 12H108V48H180V12H276V96H252V132H288V204H192V180H120V204H24V120H48V96H12ZM72 96V120H120V156H192V132H228V96H180V72H108V96Z" fill-rule="evenodd"/>
-              <path fill="none" stroke-width="1.5" d="M108 42v36m72-36v36m-78-30v24m84-24v24M42 96h36m-36 24h36m180-24h-36m36 36h-36M120 150v36m72-36v36M24 24v60m6-59v59m6-59v59M258 24h6v6h-6zm-66 0h6v6h-6z"/>
-            </g>
-            <path class="ink-route" pathLength="1" d="M60 60H228V168H72" fill="none" stroke="#9a3525" stroke-width="3"/>
+          <img width="1024" height="768" src="assets/art/mina.webp" alt="A cisterna se liga à galeria dos sinos. O caminho segue para o arquivo submerso e a forja.">
+          <svg viewBox="0 0 680 510" aria-hidden="true">
+            <path class="ink-route" pathLength="1" d="M143 123Q324 121 521 122L520 379Q380 377 144 378" fill="none" stroke="#812d1d" stroke-width="5" stroke-linejoin="round"/>
           </svg>
           ${rooms.map(([title], i) => {
-            const pos = i;
             return `<button data-room="${i}" aria-label="Sala ${i + 1}, ${title}" aria-pressed="${i === room}"
-              style="left:${[20,76,80,24][pos]}%;top:${pos < 2 ? 26 : 75}%">${i + 1}</button>`;
+              style="left:${[21,76.6,76.6,21][i]}%;top:${i < 2 ? 24 : 74}%">${i + 1}</button>`;
           }).join('')}
         </div>
         <div id="room-note" aria-live="polite"></div>
       </div>
-      <a class="text-link" href="#aventura/forja">Conhecer O Último Martelo ${icon('arrow')}</a>`;
+      <div class="mine-actions">
+        <button class="text-link" data-view-art="mina" aria-haspopup="dialog">${icon('zoom-in')} Ampliar planta</button>
+        <a class="text-link" href="#aventura/forja">Conhecer O Último Martelo ${icon('arrow')}</a>
+      </div>`;
   }
 
   function showRoom(index) {
@@ -218,7 +216,10 @@ const library = (() => {
     specimen.dataset.region = region;
     specimen.innerHTML = `
       <figure>
-        <img width="640" height="640" src="assets/art/gravura-${plate}.webp" alt="${alt}">
+        <button class="plate-zoom" data-view-art="gravura" aria-label="Ampliar gravura de ${title}" title="Ampliar gravura" aria-haspopup="dialog">
+          <img width="640" height="640" src="assets/art/gravura-${plate}.webp" alt="${alt}">
+          ${icon('zoom-in')}
+        </button>
         <figcaption>Gravura ${creatures.indexOf(creature) + 1} de ${creatures.length}</figcaption>
       </figure>
       <div class="field-notes">
@@ -257,6 +258,7 @@ const library = (() => {
   const renderers = { guia: guide, ficha: sheet, oficina: workshop, bestiario: bestiary };
   function show(next, focus = false) {
     if (!Object.hasOwn(renderers, next)) return;
+    const turn = chapter !== next && leaf.closest('.near');
     chapter = next;
     $$('.chapters button').forEach(button =>
       button.setAttribute('aria-pressed', String(button.dataset.chapter === chapter)));
@@ -266,10 +268,16 @@ const library = (() => {
     if (next === 'bestiario') drawCreature();
     if (next === 'oficina') showRoom(room);
     if (leaf.closest('.near')) requestArt(leaf);
-    animateOnce(leaf, [
-      { opacity: .65, transform: 'perspective(1400px) rotateY(-6deg)' },
-      { opacity: 1, transform: 'perspective(1400px) rotateY(0)' },
-    ], 250);
+    if (turn) {
+      leaf.classList.remove('turning');
+      void leaf.offsetWidth;
+      leaf.classList.add('turning');
+      leaf.addEventListener('animationend', () => leaf.classList.remove('turning'), { once: true });
+    }
+    if (focus || turn) animateOnce(leaf, [
+      { opacity: .72, transform: turn ? 'perspective(1450px) rotateY(-13deg)' : 'none' },
+      { opacity: 1, transform: 'none' },
+    ], turn ? 380 : 250);
     if (focus) {
       leaf.focus({ preventScroll: true });
       const rect = leaf.getBoundingClientRect();

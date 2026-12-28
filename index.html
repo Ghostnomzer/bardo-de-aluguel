@@ -28,25 +28,29 @@
       panorama.rel = 'preload';
       panorama.as = 'image';
       panorama.fetchPriority = 'high';
-      panorama.href = matchMedia('(max-width: 760px), (max-width: 950px) and (max-aspect-ratio: 1)').matches
+      panorama.href = matchMedia('(max-width: 950px) and (max-aspect-ratio: 1)').matches
         ? 'assets/art/reino-vertical.webp' : 'assets/art/reino.webp';
       document.head.append(panorama);
     }
   </script>
-  <link rel="stylesheet" href="styles/base.css?v=2">
-  <link rel="stylesheet" href="styles/portal.css?v=2">
-  <link rel="stylesheet" href="styles/adventures.css?v=2">
-  <link rel="stylesheet" href="styles/atlas.css?v=2">
-  <link rel="stylesheet" href="styles/library.css?v=2">
-  <link rel="stylesheet" href="styles/events.css?v=2">
-  <link rel="stylesheet" href="styles/motion.css?v=2">
-  <script defer src="scripts/data.js?v=2"></script>
-  <script defer src="scripts/core.js?v=2"></script>
-  <script defer src="scripts/library.js?v=2"></script>
-  <script defer src="scripts/events.js?v=2"></script>
-  <script defer src="scripts/adventures.js?v=2"></script>
-  <script defer src="scripts/atlas.js?v=3"></script>
-  <script defer src="scripts/portal.js?v=2"></script>
+  <link rel="stylesheet" href="styles/base.css?v=4">
+  <link rel="stylesheet" href="styles/portal.css?v=4">
+  <link rel="stylesheet" href="styles/adventures.css?v=4">
+  <link rel="stylesheet" href="styles/atlas.css?v=4">
+  <link rel="stylesheet" href="styles/library.css?v=4">
+  <link rel="stylesheet" href="styles/events.css?v=4">
+  <link rel="stylesheet" href="styles/viewer.css?v=4">
+  <link rel="stylesheet" href="styles/motion.css?v=4">
+  <link rel="stylesheet" href="styles/scenes.css?v=4">
+  <script defer src="scripts/data.js?v=4"></script>
+  <script defer src="scripts/core.js?v=4"></script>
+  <script defer src="scripts/dice.js?v=4"></script>
+  <script defer src="scripts/library.js?v=4"></script>
+  <script defer src="scripts/events.js?v=4"></script>
+  <script defer src="scripts/adventures.js?v=4"></script>
+  <script defer src="scripts/atlas.js?v=4"></script>
+  <script defer src="scripts/viewer.js?v=4"></script>
+  <script defer src="scripts/portal.js?v=4"></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="symbols" aria-hidden="true">
@@ -86,6 +90,9 @@
     <symbol id="i-check" viewBox="0 0 24 24"><path d="m3 12 6 6L21 5"/></symbol>
     <symbol id="i-copy" viewBox="0 0 24 24"><path d="M8 8h13v13H8zM4 16H2V2h14v2"/></symbol>
     <symbol id="i-print" viewBox="0 0 24 24"><path d="M6 8V2h12v6M6 17H2V8h20v9h-4M6 14h12v8H6zM17 11h2M9 18h6"/></symbol>
+    <symbol id="i-zoom-in" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7M6.5 10h7M10 6.5v7"/></symbol>
+    <symbol id="i-zoom-out" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7M6.5 10h7"/></symbol>
+    <symbol id="i-picture" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="1"/><circle cx="8" cy="9" r="1.9"/><path d="M2 17l5-4 3 2 6-6 6 6"/></symbol>
     <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/></symbol>
     <symbol id="i-letter" viewBox="0 0 24 24"><path d="M2 5h20v15H2zM2 5l10 8L22 5M2 20l7-9m6 0 7 9"/></symbol>
     <symbol id="i-save" viewBox="0 0 24 24"><path d="M3 3h14l4 4v14H3zM7 3v6h9V3M7 21v-8h10v8"/></symbol>
@@ -103,12 +110,12 @@
           <span>Bardo <small>de Aluguel</small></span>
         </a>
       <nav id="nav" aria-label="Seções do portal">
-        <a href="#inicio" aria-current="location">Início</a>
-        <a href="#taverna">A Taverna</a>
-        <a href="#aventuras">Aventuras</a>
-        <a href="#biblioteca">Biblioteca</a>
-        <a href="#eventos">Eventos</a>
-        <a href="#sobre">Sobre</a>
+        <a href="#inicio" aria-current="location"><svg aria-hidden="true" class="icon"><use href="#i-compass"/></svg>Início</a>
+        <a href="#taverna"><svg aria-hidden="true" class="icon"><use href="#i-mug"/></svg>A Taverna</a>
+        <a href="#aventuras"><svg aria-hidden="true" class="icon"><use href="#i-map"/></svg>Aventuras</a>
+        <a href="#biblioteca"><svg aria-hidden="true" class="icon"><use href="#i-book"/></svg>Biblioteca</a>
+        <a href="#eventos"><svg aria-hidden="true" class="icon"><use href="#i-calendar"/></svg>Eventos</a>
+        <a href="#sobre"><svg aria-hidden="true" class="icon"><use href="#i-quill"/></svg>Sobre</a>
       </nav>
       <div class="actions">
         <button class="btn dice-btn" aria-haspopup="dialog" data-roll aria-label="Rolar d20"><svg class="icon " aria-hidden="true"><use href="#i-d20"/></svg><span>Rolar d20</span></button>
@@ -121,11 +128,30 @@
       <section id="inicio" class="hero" aria-labelledby="hero-title" tabindex="-1">
         <div class="hero-stage" aria-hidden="true">
           <picture class="landscape twilight">
-            <source media="(max-width: 760px), (max-width: 950px) and (max-aspect-ratio: 1)" data-srcset="assets/art/reino-vertical.webp">
+            <source media="(max-width: 950px) and (max-aspect-ratio: 1)" data-srcset="assets/art/reino-vertical.webp">
             <img data-src="assets/art/reino.webp" width="2160" height="1080" fetchpriority="high" alt="">
           </picture>
           <noscript><img class="backdrop" src="assets/art/reino.webp" alt=""></noscript>
           <div class="sky-mist ambient"></div>
+          <svg class="standard ambient" viewBox="0 0 1000 500" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="thread" x1="0" x2=".9" y2=".4">
+                <stop stop-color="#744419"/><stop offset=".3" stop-color="#f2c776"/>
+                <stop offset=".54" stop-color="#ad6829"/><stop offset=".8" stop-color="#efc67a"/><stop offset="1" stop-color="#a65b23"/>
+              </linearGradient>
+              <linearGradient id="silk">
+                <stop stop-color="#630812"/><stop offset=".38" stop-color="#ad1221"/>
+                <stop offset=".7" stop-color="#560514"/><stop offset="1" stop-color="#b32a25"/>
+              </linearGradient>
+            </defs>
+            <g transform="translate(51 74) rotate(-5)" stroke="url(#thread)" stroke-linejoin="round" opacity=".92">
+              <path d="M-13-8Q-17-15-11-15C-6-14-14-7-13-3Q-10 6 0 9Q11 5 12-3C13-8 5-14 11-15Q17-15 13-8M-8 12Q0 8 8 12M-10-9H10" stroke-width="1.8"/>
+              <path d="M-6-9V5M-3-9V7M0-9V8M3-9V7M6-9V5" stroke-width=".8"/>
+              <path d="M0-18L1-15L4-14L1-13L0-10L-1-13L-4-14L-1-15Z" fill="#d89e51"/>
+            </g>
+            <path class="silk-tail" fill="url(#silk)" d="M147 79C181 74 182 96 210 95Q222 95 237 90Q227 98 210 100C187 102 178 82 147 88Z"/>
+            <path class="silk-edge" fill="url(#thread)" d="M135 104C175 98 177 129 207 130Q213 130 221 128Q212 133 205 133C174 132 168 105 135 109Z"/>
+          </svg>
         </div>
         <div class="veil" aria-hidden="true"></div>
         <div class="intro-map" aria-hidden="true">
@@ -162,7 +188,7 @@
           <source media="(max-width: 760px)" data-srcset="assets/art/taverna-vertical.webp">
           <img class="backdrop" data-src="assets/art/taverna.webp" width="1672" height="941" alt="">
         </picture>
-        <div class="firelight ambient" aria-hidden="true"></div>
+        <div class="firelight ambient" aria-hidden="true"><div class="hearth"><i></i><i></i><i></i></div></div>
         <div class="wrap">
           <span class="flourish" aria-hidden="true"><svg class="icon " aria-hidden="true"><use href="#i-mug"/></svg></span>
           <h2 id="tavern-title">A Taverna</h2>
@@ -291,6 +317,7 @@
           <a href="#aventuras" class="btn back"><svg class="icon " aria-hidden="true"><use href="#i-left"/></svg>Todas as aventuras</a>
           <div class="actions">
             <button class="icon-btn pause" data-pause aria-label="Pausar animações" title="Pausar animações"><svg class="icon " aria-hidden="true"><use href="#i-pause"/></svg></button>
+            <button id="view-landscape" class="round" data-view-art="panorama" aria-haspopup="dialog" aria-label="Ver paisagem" title="Ver paisagem"><svg aria-hidden="true" class="icon"><use href="#i-picture"/></svg><span>Ver paisagem</span></button>
             <a class="round" id="former" aria-label="Aventura anterior"><svg class="icon " aria-hidden="true"><use href="#i-left"/></svg></a>
             <a class="round" id="following" aria-label="Próxima aventura"><svg class="icon " aria-hidden="true"><use href="#i-right"/></svg></a>
           </div>

@@ -1,4 +1,28 @@
 .events .wrap { max-width: 990px }
+.events.near {
+  background: linear-gradient(180deg,#1c1014e8,#22151cda 33%,#190e0bd9),url('../assets/art/taverna.webp') center/cover;
+}
+.events.near::before { opacity: .07 }
+.events h2, .events .lead { text-shadow: 0 1px 7px #090406 }
+.events .flourish { color: #f6d592 }
+.events .planner { box-shadow: 0 12px 33px #0e0606d1, inset 0 0 35px #7b41217c, inset 0 0 0 2px #ad7837 }
+.agenda::before {
+  content: ""; display: block; width: min(83%, 262px); aspect-ratio: 284/62;
+  background: url('../assets/icons/luas.svg') center / contain no-repeat; margin: 0 0 .85rem;
+}
+.agenda .privacy { text-wrap: pretty }
+.calendar-key .text-link { min-height: 42px }
+.plans section { position: relative; isolation: isolate }
+.plans section::before { content: ""; position: absolute; width: 22%; aspect-ratio: 1; bottom: 4px; right: 5px; background: url('../assets/icons/selo.svg') center/contain no-repeat; opacity: .07; mix-blend-mode: multiply; z-index: -1 }
+.plans section h3 { color: #652c27 }
+.letter { overflow: hidden }
+.letter::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle at 9% 83%,#ffefb6 1px, #efa3348a 2px, transparent 5px),
+    radial-gradient(circle at 88% 24%,#ffeca4 1px, #ea8b33a8 2px, transparent 6px),
+    radial-gradient(circle at 12% 30%,#fff3af 1px, #f8b843a8 2px, transparent 4px),
+    radial-gradient(circle at 90% 70%,#ffe796 1px, #ffb34891 2px, transparent 5px);
+}
 .planner {
   --trim: #5e4167;
   display: grid; grid-template-columns: 1.1fr 1fr; margin-top: 2.6rem; text-align: left;
@@ -17,7 +41,7 @@
 }
 .days button:hover { background: #6d42761c }
 .days button[aria-current] { box-shadow: inset 0 0 0 2px #684074; font-weight: 800 }
-.days button[aria-pressed=true] { color: #fff6db; background: var(--trim) }
+.days button[aria-pressed=true] { color: #fff6db; background: radial-gradient(ellipse at 45% 40%,#774f75,#45284e); box-shadow: inset 0 0 0 1px #533055, inset 0 0 0 3px #f1d89987 }
 .days button[aria-pressed=true][aria-current] { box-shadow: inset 0 0 0 2px #5c345e, inset 0 0 0 3px #eed898 }
 .days .marked::before, .calendar-key span::before { content: ""; display: inline-block; background: currentColor; width: 6px; height: 6px; transform: rotate(45deg) }
 .days .marked::before { position: absolute; bottom: 4px; left: calc(50% - 3px) }
@@ -38,7 +62,7 @@
 .offers { display: grid; grid-template-columns: 1fr 1fr; gap: 1.55rem; margin-top: 1.8rem }
 .offer {
   padding: 1.55rem; border: 1px solid #b88c4d; box-shadow: inset 0 0 0 4px #261615, inset 0 0 0 5px #855636;
-  background: linear-gradient(95deg,#230f0cdb,#26150ff2), var(--event-image,none) center/cover;
+  background: linear-gradient(95deg,#230f0cf0 0%,#26150fee 52%,#12090782 100%), var(--event-image,none) center/cover;
   color: #f3d895; transition: transform .25s; text-align: left;
   display: flex; align-items: center; gap: 1.2rem; font: 600 1.3rem var(--title);
 }
@@ -100,6 +124,7 @@
   .events .wrap { max-width: 515px }
   .planner, .offers { grid-template-columns: 1fr }
   .planner { padding: 2.55rem 1.55rem; gap: .7rem; margin-top: 1.9rem }
+  .agenda::before { width: min(76%, 217px); margin-inline: auto }
   .agenda { border: 0; border-top: 1px solid #8966437a; padding: 1.6rem .25rem .35rem; text-align: center }
   .days button { height: 43px }
   .offers { margin-top: 1rem; gap: 1rem }

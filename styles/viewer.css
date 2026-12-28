@@ -1,0 +1,53 @@
+/* Em primeiro plano, só a obra escolhida e a legenda. */
+#modal:has(.folio) { width: min(calc(100% - 32px), 1560px, 156dvh); max-height: 95dvh; background: #120e0b }
+#modal:has(.folio[data-kind=gravura]) { width: min(94%, 80dvh, 850px) }
+#modal:has(.folio[data-kind=mina]) { width: min(94%, 108dvh, 1150px) }
+#modal:has(.folio) #modal-content { max-height: 95dvh; overflow: hidden }
+#modal:has(.folio)::backdrop { background: #0c0705ed }
+.folio { position: relative; display: flex; flex-direction: column; max-height: calc(95dvh - 4px) }
+.folio-stage {
+  height: min(80dvh, 56vw); max-height: calc(95dvh - 99px); overflow: auto;
+  display: flex; position: relative; scrollbar-width: thin; overscroll-behavior: contain;
+  user-select: none; cursor: zoom-in; background: radial-gradient(ellipse at center,#2d2117,#0d0b09);
+}
+.folio-stage:focus-visible { outline-offset: -4px; outline-color: #bb7926 }
+.folio-stage[aria-busy] { cursor: progress }
+.folio-stage[aria-busy]::before {
+  content: ""; pointer-events: none; position: absolute; width: 54px; height: 54px;
+  inset: 0; margin: auto; background: url('../assets/icons/selo.svg') center / contain no-repeat;
+}
+.folio[data-kind=gravura] .folio-stage { height: min(80dvh, 94vw) }
+.folio[data-kind=mina] .folio-stage { height: min(81dvh, 70.5vw) }
+.folio:not([data-kind=panorama]) .folio-stage {
+  background: linear-gradient(#f9eaca9c, #fff3da7a),var(--texture) center / 700px;
+  color-scheme: light; box-shadow: inset 0 0 42px #7d471a6b;
+}
+.folio-page { margin: auto; flex: none }
+.folio-page img { width: 100%; height: 100% }
+.folio:not([data-kind=panorama]) img { filter: contrast(1.08) }
+.folio:not([data-kind=panorama]) .folio-page { mix-blend-mode: multiply }
+.folio-stage.zoomed { cursor: grab }
+.folio-stage.zoomed:active { cursor: grabbing }
+#modal .folio-stage:focus { scroll-margin: 0 }
+.folio-bar {
+  padding: .8rem 1.4rem; border-top: 1px solid #bb8a4d;
+  display: flex; justify-content: space-between; gap: .7rem; align-items: center;
+  color: #fae4ab; text-align: center;
+}
+.folio-bar > div { flex: 1; line-height: 1.25 }
+.folio-bar h2 { font-size: clamp(1.1rem, 2vw, 1.6rem) }
+#art-position { font-size: 1.01rem; color: #e2c48d }
+#magnify { position: absolute; top: 12px; left: 12px }
+@media (max-width: 720px) {
+  #modal:has(.folio) { width: calc(100% - 12px) }
+  .folio-bar { padding: .8rem .6rem; gap: .55rem }
+  .folio[data-kind=panorama] .folio-stage { height: min(73dvh, 75vw) }
+  .folio-stage.zoomed { height: 75dvh !important }
+  .folio-bar h2 { font-size: 1.1rem }
+}
+@media (max-height: 500px) {
+  .folio-bar { padding: .25rem .6rem }
+  .folio-bar h2 { font-size: 1.1rem }
+  #art-position { display: none }
+  .folio-stage { max-height: calc(95dvh - 62px) }
+}

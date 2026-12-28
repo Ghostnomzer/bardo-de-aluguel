@@ -103,7 +103,10 @@ const catalog = (() => {
     const fromMap = origin === 'mapa';
     const fromBook = origin === 'bestiario';
     back.href = fromMap ? '#mapa/' + a.id : fromBook ? '#bestiario/' + a.id : '#aventuras';
-    back.innerHTML = icon('left') + (fromMap ? 'Voltar ao mapa' : fromBook ? 'Voltar ao bestiário' : 'Todas as aventuras');
+    const backLabel = fromMap ? 'Voltar ao mapa' : fromBook ? 'Voltar ao bestiário' : 'Todas as aventuras';
+    back.setAttribute('aria-label', backLabel);
+    back.innerHTML = icon('left') + '<span>' + backLabel + '</span><span class="short-label" aria-hidden="true">' +
+      (fromMap ? 'Mapa' : fromBook ? 'Bestiário' : 'Aventuras') + '</span>';
     document.title = a.title + ' — Bardo de Aluguel';
     $('#former').href = route(adventures.at(idx - 1));
     $('#following').href = route(adventures[(idx + 1) % adventures.length]);

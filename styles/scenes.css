@@ -1,0 +1,178 @@
+/* As coordenadas de luz seguem o recorte de cada pintura. */
+.hero { overflow: clip }
+.standard, .hearth, .fx { display: none }
+@media (prefers-reduced-motion: no-preference) and (min-width:761px) and (pointer:fine) {
+  ::view-transition-group(root), ::view-transition-new(root), ::view-transition-old(root) {
+    animation-duration: .38s; animation-timing-function: ease-in-out;
+  }
+  ::view-transition { pointer-events: none }
+  .hero-stage, .firelight, .region-bg { container-type: size }
+  .standard {
+    display: block; position: absolute; max-width: none;
+    width: max(100%, calc(200cqh + 40px)); top: calc(28% - 4.4px); left: 50%;
+    translate: -50% calc(-28% + var(--depth, 0px)); overflow: visible;
+  }
+  .standard .silk-tail { animation: pennon 12s ease-in-out infinite alternate }
+  .standard .silk-edge { animation: ribbon 14s ease-in-out infinite alternate }
+  .standard path { animation-play-state: inherit }
+  .sky-mist {
+    background:
+      radial-gradient(ellipse 24% 9% at 71% 24%,#f7e3bb46,transparent),
+      radial-gradient(ellipse 37% 10% at 45% 21%,#f9efe839,transparent),
+      radial-gradient(ellipse 42% 7% at 59% 55%,#cbd2ed42,transparent);
+  }
+  .day .sky-mist { filter: brightness(1.25) }
+  .hearth, .fx {
+    display: block; width: max(100%, 177.684cqh); height: auto; aspect-ratio: 1672/941;
+    position: absolute; inset: 50% auto auto 66%; translate: -66% -50%; pointer-events: none;
+  }
+  .hearth {
+    left: 50%; translate: -50% -50%;
+    background: radial-gradient(ellipse 15% 21% at 13% 54%,#ff902795,transparent),
+      radial-gradient(ellipse 5% 10% at 74.8% 36%,#ffac426b,transparent),
+      radial-gradient(ellipse 7% 12% at 27% 11%,#ffac4270,transparent);
+    animation: candles 14s ease-in-out infinite; animation-play-state: inherit;
+  }
+  .hearth i {
+    position: absolute; height: 6%; width: 2%; top: 69%; left: 2.5%;
+    translate: -50% -100%; border-radius: 85% 20% 60% 50%;
+    background: radial-gradient(ellipse at 50% 75%,#fffbdc,#fff4a3ae 30%,#ff982700 68%);
+    transform-origin: 50% 100%; filter: blur(1.4px); box-shadow: 0 7px 46px 9px #ff921658;
+    animation: flicker 12s ease-in-out infinite; animation-play-state: inherit;
+  }
+  .hearth i:nth-child(2) { left: 93.3%; height: 4.3%; animation-delay: -4.6s }
+  .hearth i:last-child { left: 98.2%; top: 74.8%; height: 4%; animation-delay: -8.4s }
+  .fx i, .fx::before, .fx::after { position: absolute; display: block; pointer-events: none }
+  .fx::before, .fx::after { content: "" }
+  .region-bg[data-region=floresta] .fx::before {
+    inset: 0; background: radial-gradient(ellipse 21% 24% at 68% 59%,#ffd67143,transparent);
+    animation: sunbeam 22s ease-in-out infinite alternate;
+  }
+  [data-region=floresta] .fx i {
+    width: 13px; height: 7px; border-radius: 95% 0 95% 0;
+    background: linear-gradient(150deg,#4f5e20,#dfa63b 52%,#86772c 58%,#bf8d29);
+    top: 25%; left: 61%; animation: leaf-fall 16s ease-in-out infinite; opacity: 0;
+  }
+  [data-region=floresta] .fx i:nth-child(2) { left: 81%; top: 12%; animation-delay: -9s; scale: .75 }
+  [data-region=floresta] .fx i:nth-child(3) { left: 54%; top: 38%; animation-delay: -5s; scale: .58 }
+  [data-region=floresta] .fx i:nth-child(4) { left: 87%; top: 32%; animation-delay: -12s; scale: .9 }
+  [data-region=mar] .fx::before, [data-region=mar] .fx::after {
+    inset: 60% 7% 0 23%; mix-blend-mode: screen;
+    background:
+      repeating-radial-gradient(ellipse 22% 5% at 50% 61%,transparent 30%,#a0ffff25 35%,transparent 40%),
+      radial-gradient(ellipse 10% 5% at 67% 20%,#eafaff9c,transparent);
+    mask-image: radial-gradient(ellipse at center,#000 5%,transparent 68%);
+    animation: swell 21s ease-in-out infinite alternate;
+  }
+  [data-region=mar] .fx::after { inset: 72% 24% 0 42%; animation: swell 26s -15s ease-in-out infinite alternate-reverse }
+  [data-region=mar] .fx i:first-child {
+    left: 90.8%; top: 19%; width: 12%; aspect-ratio: 1; translate: -50% -50%;
+    background: radial-gradient(#fffcacb0, #fff29725 14%,transparent 50%);
+    animation: sunbeam 18s ease-in-out infinite alternate;
+  }
+  [data-region=misterio] .fx::before, [data-region=vale] .fx::before, [data-region=masmorra] .fx::before {
+    inset: 24% -4% -5% 17%; animation: fog 39s ease-in-out infinite alternate;
+    background: radial-gradient(ellipse 32% 13% at 45% 53%,#b9cedf75,transparent),
+      radial-gradient(ellipse 50% 12% at 67% 59%,#deefef55,transparent);
+  }
+  [data-region=misterio] .fx::after {
+    inset: 0; background: radial-gradient(ellipse 7% 14% at 77.5% 33.4%,#ffbc50a1,transparent);
+    animation: candles 14s ease-in-out infinite;
+  }
+  [data-region=vale] .fx::before {
+    animation-duration: 30s; top: 34%;
+    background: radial-gradient(ellipse 44% 12% at 61% 44%,#e5c1ff8a,transparent),
+      radial-gradient(ellipse 40% 14% at 35% 69%,#bd8cdc6b,transparent);
+  }
+  [data-region=vale] .fx::after {
+    left: 66%; top: 25.8%; aspect-ratio: 1; width: 7.4%; translate: -50% -50%;
+    border: 1px dashed #ffe08791; outline: 1px solid #fbe1a038; outline-offset: 4px; border-radius: 50%;
+    box-shadow: 0 0 28px 4px #f3bbf54d; animation: orbit 30s linear infinite;
+  }
+  [data-region=masmorra] .fx::before { inset: 62% -4% -3% 24%; animation-duration: 27s }
+  [data-region=masmorra] .fx::after {
+    inset: 0; background: radial-gradient(ellipse 15% 33% at 70.5% 37%,#fbe5a978,transparent);
+    transform-origin: 70.5% 37%; animation: sunbeam 12s ease-in-out infinite alternate;
+  }
+  [data-region=corte] .fx::before {
+    inset: 0 -8%; background: linear-gradient(121deg,transparent 55%, #a6fdf51a 60%,transparent 62% 64%,#caffff23 65%,transparent 69%);
+    animation: tide-rays 23s ease-in-out infinite alternate;
+  }
+  [data-region=corte] .fx i {
+    width: 10px; height: 10px; border-radius: 50%; border: 1px solid #c2fbff9e;
+    box-shadow: inset 2px 2px 2px #cbfffd83; left: 69%; top: 74%;
+    animation: bubbles 16s ease-in-out infinite; opacity: 0;
+  }
+  [data-region=forja] .fx::before {
+    inset: 0; background: radial-gradient(ellipse 14% 29% at 63% 64%,#ff9428b0,transparent);
+    animation: candles 16s ease-in-out infinite;
+  }
+  [data-region=forja] .fx i {
+    width: 3px; height: 6px; border-radius: 50%; background: #ffd284; box-shadow: 0 0 8px 4px #ff632d;
+    top: 77%; left: 70%; animation: sparks 12s ease-out infinite; opacity: 0;
+  }
+  :is([data-region=corte],[data-region=forja]) .fx i:nth-child(2) { top: 68%; left: 59%; animation-delay: -4.25s; scale: .69 }
+  :is([data-region=corte],[data-region=forja]) .fx i:nth-child(3) { top: 75%; left: 64%; animation-delay: -8s; scale: .5 }
+  :is([data-region=corte],[data-region=forja]) .fx i:nth-child(4) { top: 76%; left: 74%; animation-delay: -12.4s; scale: .75 }
+  .onstage .pin[aria-pressed=true]::before {
+    content: ""; position: absolute; inset: -8px; border-radius: 50%; border: 2px solid #fff0a7;
+    animation: destination 850ms ease-out both; pointer-events: none;
+  }
+  .atlas.onstage::after { animation: sundown 34s ease-in-out infinite alternate }
+  .atlas.onstage .card img { transition: transform .55s ease }
+  .card:hover .painting img { transform: scale(1.045) }
+  .onstage .notice::before { animation: candles 14s ease-in-out infinite }
+  .onstage #years [aria-pressed=true]::after { animation: ink .32s ease-out }
+  .letter::after { animation: invitation .7s ease-out both }
+  footer.visited .seal { animation: stamp .5s ease-out }
+  body:has(dialog[open], #topbar.expanded) .notice::before { animation-play-state: paused }
+  .fx i, .fx::before, .fx::after, .standard path { animation-play-state: inherit !important }
+  body:has(dialog[open], #topbar.expanded) .atlas.onstage::after { animation-play-state: paused }
+}
+@media (min-width:761px) and (max-width:1100px) {
+  .standard { top: 50%; left: 49%; translate: -49% calc(-50% + var(--depth, 0px)) }
+}
+@media (min-width:761px) and (max-width:950px) and (max-aspect-ratio:1) {
+  .standard { display: none }
+}
+@keyframes pennon {
+  0%,100% { d: path('M147 79C181 74 182 96 210 95Q222 95 237 90Q227 98 210 100C187 102 178 82 147 88Z') }
+  35% { d: path('M147 79C171 75 180 91 206 91Q223 91 229 97Q219 95 206 96C179 96 173 85 147 88Z') }
+  72% { d: path('M147 79C174 80 186 101 203 100Q217 99 235 93Q228 102 203 104C176 104 177 84 147 88Z') }
+}
+@keyframes ribbon {
+  0%,100% { d: path('M135 104C175 98 177 129 207 130Q213 130 221 128Q212 133 205 133C174 132 168 105 135 109Z') }
+  55% { d: path('M135 104C179 102 177 133 207 126Q218 124 224 120Q218 128 207 130C175 139 172 106 135 109Z') }
+}
+@keyframes flicker {
+  0%,41%,100% { transform: scale(.96,.94) skew(1deg) }
+  14%,46%,75% { transform: scale(1.04,1.17) skew(4deg) }
+  23%,50%,80% { transform: scale(.9,.87) skew(-5deg) }
+  30%,68%,88% { transform: scale(.98,1.08) skew(-2deg) }
+}
+@keyframes sunbeam { from { transform: scale(.9); opacity: .32 } to { transform: scale(1.15); opacity: 1 } }
+@keyframes leaf-fall {
+  0% { transform: translate(-10px,-2vh) rotate(30deg); opacity: 0 }
+  15% { opacity: .88 }
+  38% { transform: translate(35px,13vh) rotate(160deg) }
+  70% { transform: translate(-27px,24vh) rotate(305deg); opacity: .73 }
+  100% { transform: translate(14px,40vh) rotate(455deg); opacity: 0 }
+}
+@keyframes swell { from { transform: translateX(-7%) scaleY(.92); opacity: .5 } to { transform: translateX(9%) scaleY(1.2); opacity: .9 } }
+@keyframes fog { from { transform: translate(-16%,1%); opacity: .45 } to { transform: translate(9%,-6%); opacity: .85 } }
+@keyframes tide-rays { from { transform: translateX(-4%) skew(1deg); opacity: .5 } to { transform: translateX(7%) skew(-8deg); opacity: .95 } }
+@keyframes orbit { to { transform: rotate(360deg) } }
+@keyframes sparks {
+  0%, 67% { opacity: 0; transform: translate(0, 4px) }
+  78% { opacity: .96 }
+  100% { opacity: 0; transform: translate(32px,-21vh) rotate(25deg) }
+}
+@keyframes bubbles {
+  from { transform: translateY(0); opacity: 0 }
+  36% { opacity: .85; transform: translate(12px,-12vh) }
+  to { transform: translate(-8px,-35vh) scale(1.18); opacity: 0 }
+}
+@keyframes sundown { from { filter: brightness(1) } to { filter: brightness(.87) saturate(1.23) hue-rotate(-7deg) } }
+@keyframes ink { from { opacity: .2; transform: rotate(-19deg) scale(1.18) } }
+@keyframes invitation { from { opacity: 0; transform: scale(.84) } 54% { opacity: .85 } to { opacity: 0; transform: scale(1.09) } }
+@keyframes destination { 0% { opacity: .9; transform: scale(.68) } 100% { opacity: 0; transform: scale(1.5) } }

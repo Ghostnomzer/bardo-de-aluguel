@@ -5,13 +5,19 @@
 ## O que está incluído
 
 - Entrada com mapa e panoramas próprios de dia ou ao crepúsculo. Os desenhos para celular usam outra composição.
-- Taverna com mural pessoal, contato pelo Instagram e d20 interativo.
+- Taverna com mural pessoal, contato pelo Instagram e d20 em 3D com histórico das rolagens.
 - Sete aventuras originais acessíveis pelas cartas e pelo [mapa do reino](https://ghostnomzer.github.io/bardo-de-aluguel/#mapa). Cada destino tem roteiro do mestre, exportação de texto, link próprio e duração sugerida na agenda.
-- Grimório com guia em quatro passos, dado interativo na travessia de Lia, ficha preenchível e imprimível, oficina de masmorras e [sete gravuras do bestiário](https://ghostnomzer.github.io/bardo-de-aluguel/#bestiario/mar).
+- Grimório com guia em quatro passos, dado interativo na travessia de Lia, ficha preenchível e imprimível, oficina com planta interativa da Mina dos Sinos e [sete gravuras do bestiário](https://ghostnomzer.github.io/bardo-de-aluguel/#bestiario/mar).
 - Calendário pessoal com convite para copiar, exportação iCalendar, cinco benefícios e formatos para consultar.
 - Linha do tempo com as 38 referências de 2020 a 2024. A busca combina termos do título e da data, ignora acentos e aceita um filtro de ano.
 
 As aventuras, as durações e os tamanhos de grupo são sugestões editoriais. O portal não indica disponibilidade real nem vende sessões. O perfil [@bardodealuguel](https://www.instagram.com/bardodealuguel/) é o canal de contato indicado no material de referência. A consulta aos posts externos depende do Instagram.
+
+## Imagens e movimento
+
+Use **Ver paisagem** em uma aventura, a lupa de uma gravura ou **Ampliar planta** na oficina para explorar a arte. Clique ou toque na imagem para ampliar. Arraste para percorrer os detalhes. Com o foco na imagem, use Enter ou a barra de espaço para mudar o zoom. As setas percorrem a coleção ou deslocam a imagem ampliada. Esc fecha a janela e devolve o foco ao controle anterior.
+
+A pausa na entrada e nas aventuras vale para o portal inteiro. Em telas estreitas, com ponteiro de toque ou com a preferência do sistema por menos movimento, os cenários ficam estáticos e o resultado do dado aparece imediatamente.
 
 ## Uso e privacidade
 
@@ -42,6 +48,9 @@ Também é possível testar em Chrome ou Edge instalados, definindo `BROWSER_CHA
 | [index.html](index.html) | Estrutura, navegação, símbolo dos ícones e textos principais |
 | [scripts/data.js](scripts/data.js) | Aventuras, textos da linha do tempo e referências públicas |
 | [scripts/portal.js](scripts/portal.js) | Navegação por fragmento, luz, pausa, d20 e acervo |
+| [scripts/dice.js](scripts/dice.js) | Geometria, iluminação e movimento do d20 |
+| [scripts/viewer.js](scripts/viewer.js) | Ampliação de paisagens, gravuras e planta |
+| [styles/scenes.css](styles/scenes.css) | Efeitos de luz e movimentos específicos de cada cenário |
 | [scripts/adventures.js](scripts/adventures.js) | Galeria e leitura de aventuras |
 | [scripts/atlas.js](scripts/atlas.js) | Marcadores e caminhos da taverna até cada destino |
 | [scripts/library.js](scripts/library.js) | Capítulos do grimório e ficha |

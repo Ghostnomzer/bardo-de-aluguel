@@ -467,6 +467,85 @@ test('auditoria de acessibilidade no portal, no celular e nas janelas', async t 
   await scan(page);
 });
 
+test('galeria preserva a aventura, permite ampliar e abre gravuras e planta', async t => {
+  const page = await open(t, '#aventura/corte', 390, { reducedMotion: 'reduce', hasTouch: true });
+  const frame = page.locator('.folio-stage:not([aria-busy]) .folio-page img');
+  const width = () => frame.evaluate(img => img.naturalWidth);
+  await page.tap('#view-landscape');
+  assert.equal(await width(), 1672);
+  assert.equal(await page.locator('#dialog-title').innerText(), 'A Coroa de Sal');
+  await scan(page);
+  await frame.tap({ position: { x: 30, y: 80 } });
+  const zoomed = page.locator('.folio-stage.zoomed');
+  assert(await zoomed.evaluate(stage => stage.scrollWidth > stage.clientWidth));
+  await page.waitForFunction(() => document.querySelector('.folio-stage').scrollLeft < 10);
+  await page.tap('#magnify');
+  await page.keyboard.press('ArrowRight');
+  assert.equal(await width(), 1672);
+  assert.equal(await page.locator('#art-position').innerText(), 'Paisagem 5 de 7');
+  await page.click('#modal .close');
+  assert(await page.evaluate(() => document.activeElement.id === 'view-landscape'));
+  assert.equal(new URL(page.url()).hash, '#aventura/corte');
+  await page.click('.journey-links a[href^="#bestiario"]');
+  await page.tap('.plate-zoom');
+  assert.equal(await width(), 640);
+  await page.click('#art-next');
+  assert.equal(await width(), 640);
+  assert.match(await page.locator('#art-position').innerText(), /Gravura \d de 7/);
+  await page.keyboard.press('Escape');
+  await page.click('.chapters [data-chapter="oficina"]');
+  await page.tap('[data-view-art="mina"]');
+  assert.equal(await width(), 1024);
+  assert.equal(await page.locator('#art-next').count(), 0);
+  await page.focus('.folio-stage');
+  await page.keyboard.press('Enter');
+  assert.equal(await page.locator('.folio-stage.zoomed').count(), 1);
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('#modal').isVisible(), false);
+});
+
+test('as vinte faces do d20 têm resultado imediato com movimento reduzido', async t => {
+  const page = await open(t, '', 390, { reducedMotion: 'reduce' });
+  for (let n = 1; n <= 20; n++) {
+    await page.evaluate(value => { Math.random = () => (value - .5) / 20; }, n);
+    await page.click(n === 1 ? '.dice-btn' : '#roll-again');
+    assert.equal(await page.locator('.die strong').textContent(), String(n));
+    assert.match(await page.locator('#result').textContent(), new RegExp('\\b' + n + '\\b'));
+  }
+  assert(await page.locator('.die.faceted canvas').isVisible());
+  assert.equal(await page.evaluate(() => document.getAnimations().length), 0);
+});
+
+test('bandeira e efeitos do cenário respeitam diálogo, pausa e preferência do sistema', async t => {
+  const page = await open(t);
+  const running = () => page.waitForFunction(() => document.getAnimations().some(a =>
+    a.animationName === 'pennon' && a.playState === 'running'));
+  const stopped = () => page.waitForFunction(() => !document.getAnimations().some(a =>
+    a.effect?.getTiming().iterations === Infinity && a.playState === 'running'));
+  await running();
+  await page.click('.dice-btn');
+  await stopped();
+  await page.keyboard.press('Escape');
+  await running();
+  await page.click('.hero .pause');
+  await stopped();
+  await page.click('.hero .pause');
+  await running();
+  await page.click('.hero-buttons .primary');
+  await page.click('.card:first-child');
+  await page.waitForSelector('.region-bg[data-region="floresta"].ready');
+  await page.click('.back');
+  await page.click('.card[href="#aventura/misterio"]');
+  await page.waitForSelector('.region-bg[data-region="misterio"].ready');
+  await page.waitForFunction(() => [...document.querySelectorAll('.fx')].some(el =>
+    el.getAnimations({ subtree: true }).some(a => a.playState === 'running')));
+  await page.click('#view-landscape');
+  await stopped();
+  await page.keyboard.press('Escape');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await stopped();
+});
+
 test('abertura local direta sem servidor', { skip: Boolean(process.env.TEST_URL) }, async t => {
   const file = pathToFileURL(resolve(__dirname, '..', 'index.html')).href;
   const page = await open(t, '', 1280, {}, file);
