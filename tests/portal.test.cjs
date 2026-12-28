@@ -523,6 +523,12 @@ test('bandeira e efeitos do cenário respeitam diálogo, pausa e preferência do
   const stopped = () => page.waitForFunction(() => !document.getAnimations().some(a =>
     a.effect?.getTiming().iterations === Infinity && a.playState === 'running'));
   await running();
+  // A camada das velas acompanha a imagem recortada, mesmo quando ela excede a tela.
+  for (const [width, height] of [[820, 1140], [1024, 655], [1101, 768], [1366, 860]]) {
+    await page.setViewportSize({ width, height });
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    assert.equal(overflow, 0, 'cenário com movimento em ' + width + ' × ' + height);
+  }
   await page.click('.dice-btn');
   await stopped();
   await page.keyboard.press('Escape');
