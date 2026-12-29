@@ -23,6 +23,14 @@ A pausa vale para o portal inteiro. Ela fica no cabeçalho do celular e na entra
 
 Em telas estreitas e dispositivos de toque, só os detalhes visíveis se movem. O cenário descansa após 30 segundos de inatividade e volta com um toque, uma tecla ou a rolagem. Essa retomada respeita a pausa manual. Se o navegador comunicar que a economia de dados está ligada, os efeitos contínuos ficam desativados no celular.
 
+## Som ambiente
+
+Toque no alto-falante ao lado do d20 para ouvir o cenário. O botão dourado indica som ligado. Use o mesmo controle para silenciar, inclusive em janelas abertas. Com o foco no botão, Enter ou a barra de espaço também funcionam.
+
+A página começa em silêncio a cada visita. A luz da entrada, a seção visível, o destino do mapa e a paisagem na galeria determinam o ambiente. O som acompanha a aventura sem recomeçar quando se abre o destino selecionado no mapa. A reprodução para em segundo plano e funciona de forma independente da pausa das animações.
+
+As 14 faixas originais ficam em [assets/audio](assets/audio). Cada arquivo MP3 mono tem cerca de 132 KiB. Nenhum é solicitado antes da ativação. Durante a navegação, o portal espera 320 ms para evitar downloads de seções atravessadas rapidamente. O Web Audio mistura a saída de uma faixa com a entrada da próxima. Ao abrir os arquivos diretamente ou em navegadores sem essa API, o reprodutor nativo troca a faixa sem sobreposição.
+
 ## Uso e privacidade
 
 A ficha, os encontros e a preferência de pausa usam `localStorage` no navegador em que foram salvos. Trocar de dispositivo, domínio ou navegador não transfere os dados. Limpar o armazenamento local apaga os registros. Use **Baixar ficha** e **Baixar .ics** para guardar cópias. A opção **Imprimir** também funciona com a ficha em branco.

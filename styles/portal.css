@@ -34,6 +34,48 @@
 .dice-btn .icon { width: 1.35em; height: 1.35em; stroke-width: 1.4 }
 .menu-toggle { display: none }
 
+/* O controle de áudio ocupa sempre a mesma área, com ou sem movimento. */
+/* Compense a margem de rolagem da página ao focar o próprio cabeçalho. */
+#topbar :is(.brand, .actions button) { scroll-margin-top: calc(0px - var(--bar)) }
+@media (min-width: 951px) {
+  #nav a { scroll-margin-top: calc(0px - var(--bar)) }
+}
+#topbar .actions { flex-shrink: 0 }
+.sound {
+  position: relative; color: #f5d999; background: #17110ce6; border: 1px solid #c79c5ca6;
+  width: 44px; height: 44px; flex-shrink: 0; padding: 0;
+}
+.sound .icon { width: 22px; height: 22px; stroke-width: 1.8 }
+.sound[aria-pressed=true] { background: #edcb84; color: #281707; border-color: #f4d695; box-shadow: inset 0 0 0 3px #edcb84, inset 0 0 0 4px #916023a8 }
+.sound[aria-busy=true] { background: #573819; color: #ffdf92; border-style: dashed; box-shadow: none }
+@media (hover:hover) {
+  .icon-btn.sound[aria-pressed=true]:hover { background-color: #ffe4a4 }
+}
+dialog .sound { position: absolute; top: 12px; left: 12px; z-index: 2 }
+dialog:has(.folio) .sound { left: auto; right: 64px }
+@media (min-width: 951px) and (max-width: 1180px) {
+  #topbar .header-inner { gap: 10px; width: calc(100% - 3.5vw) }
+  #topbar #nav { gap: 1.55vw }
+  #topbar .actions { gap: 7px }
+  #topbar .dice-btn { padding-inline: .74rem }
+  #topbar .brand { gap: .45rem }
+}
+@media (max-width: 459px) {
+  #topbar .dice-btn span span { display: none }
+  #topbar .dice-btn { min-width: 44px; padding-inline: .5rem }
+}
+@media (max-width: 404px) {
+  #topbar .dice-btn span { display: none }
+  #topbar .dice-btn { width: 46px; padding-inline: 0 }
+}
+@media (max-width: 359px) {
+  #topbar .header-inner { width: calc(100% - 12px) }
+  #topbar .brand { gap: .32rem }
+  #topbar .brand span { font-size: 1.02rem }
+  #topbar .brand .seal { width: 36px }
+  #topbar .header-inner .actions { gap: 2px }
+}
+
 .hero {
   box-sizing: border-box; text-align: center; position: relative; isolation: isolate;
   display: grid; place-items: center; min-height: clamp(590px, 48.25vw, 88svh);
