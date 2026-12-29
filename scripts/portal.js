@@ -296,17 +296,19 @@ function route(hash, init = false, fading = false) {
     const [view, region] = hash.split('/');
     const useMap = view === '#mapa';
     const showCreature = view === '#bestiario';
+    const inBook = showCreature || hash === '#ficha';
     if (useMap || view === '#aventuras') atlas.view(useMap, region);
     const previousCard = catalog.close();
-    const target = useMap ? $('#aventuras') : showCreature ? $('#biblioteca') :
+    const target = useMap ? $('#aventuras') : inBook ? $('#biblioteca') :
       sections.find(el => '#' + el.id === hash) || hero;
     if (showCreature) library.showCreature(region);
+    if (hash === '#ficha') library.show('ficha');
     prepare(target);
     if (hash || !init) {
-      const stop = showCreature ? $('.grimoire') : target;
+      const stop = inBook ? $('.grimoire') : target;
       stop.scrollIntoView({ block: 'start' });
       let focus = target;
-      if (showCreature) focus = $('#leaf');
+      if (inBook) focus = $('#leaf');
       if (previousCard && target.id === 'aventuras') {
         focus = useMap ? $('.pin[aria-pressed="true"]') : previousCard;
       }

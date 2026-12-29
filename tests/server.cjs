@@ -6,7 +6,7 @@ const { extname, resolve } = require('node:path');
 
 const types = {
   '.css': 'text/css', '.js': 'text/javascript', '.html': 'text/html',
-  '.svg': 'image/svg+xml', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg',
+  '.svg': 'image/svg+xml', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.pdf': 'application/pdf',
 };
 const root = resolve(__dirname, '..');
 

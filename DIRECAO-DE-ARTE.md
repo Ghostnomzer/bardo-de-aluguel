@@ -20,7 +20,7 @@ As 38 publicações orientam um único portal. A aplicação diferencia o conte�
 | 28 | **O Cervo de Vidro** combina folhas que caem entre as árvores, verde escuro, luz âmbar e uma criatura das matas. |
 | 26 | A galeria tem controles, indicadores clicáveis e passagem manual entre sete cenários. A opção **Ver paisagem** revela a pintura completa e permite explorar detalhes com a lupa. |
 | 14, 16, 29 | O guia em quatro passos tem filete azul de progresso, retrato original de Lia e um exemplo em que o resultado do d20 determina como termina a travessia. |
-| 06, 37 | A ficha combina campos reais, grade tênue, selo, cavaleiro e dragão em cantos opostos. A impressão retém a identidade sobre papel branco e permite anotações com várias páginas. |
+| 06, 37 | O papel A4 traz a lira dourada entre dois filetes, o elmo com pluma no alto à esquerda e o dragão no canto inferior direito. A moldura dupla se abre nas gravuras. Os títulos usam Cinzel e a escrita usa Alegreya. Há quatro cores de tinta, pauta para anotações, grade tênue no diário e espaço para sessão e data. A prévia, a impressão e o PDF usam a mesma paginação. |
 | 12, 15 | Na oficina, a planta ilustrada da Mina dos Sinos combina uma rota em tinta com anotações para cada uma das quatro salas. A lupa abre o mapa inteiro. |
 | 31, 34 | Entre estantes e instrumentos de astronomia, o grimório com lombada de couro traz sete gravuras ampliáveis de história natural, pistas do mestre, metal gravado e um olho que acompanha o ponteiro dentro do medalhão. |
 | 19, 20 | O calendário destaca a data atual e separa os detalhes da agenda com um friso de fases da Lua. Os formatos de jogo têm texto em HTML e preços sob consulta. |
