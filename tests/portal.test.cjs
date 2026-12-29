@@ -60,6 +60,8 @@ async function scan(page) {
   assert.deepEqual(violations, []);
 }
 
+require('./backup.cjs')({ open, scan, download });
+
 test('início, mudança de luz, pausa persistente e d20 por ação explícita', async t => {
   const page = await open(t);
   assert.equal(await page.locator('#modal').isVisible(), false);
@@ -190,6 +192,8 @@ test('grimório, ficha, rascunho, download, planta e bestiário', async t => {
   await page.reload();
   await page.click('.chapters [data-chapter="ficha"]');
   assert.equal(await page.inputValue('[name="name"]'), 'Íris <aprendiz> & Cia');
+  assert.doesNotMatch(await download(page, '#export-hero'), /Uma ponte e dois sinos/);
+  await page.check('#include-hero-notes');
   assert.match(await download(page, '#export-hero'), /Uma ponte e dois sinos/);
   await page.click('#clear-hero');
   await page.click('#cancel-erase');
@@ -205,6 +209,9 @@ test('agenda, ano bissexto, exportação iCalendar, edição, persistência e ex
   await page.fill('[name="date"]', '2032-02-29');
   await page.fill('[name="time"]', '18:45');
   await page.fill('[name="notes"]', 'Água, sal; um sino.\n' + 'ç'.repeat(95));
+  const privateICS = await download(page, '#export-event');
+  assert(!privateICS.includes('DESCRIPTION:') && !privateICS.includes('Água'));
+  await page.check('#include-event-notes');
   const ics = await download(page, '#export-event');
   assert.match(ics, /DTSTART:20320229T184500/);
   assert.match(ics, /DESCRIPTION:Água\\, sal\\; um sino\.\\n/);
@@ -473,6 +480,12 @@ test('ficha A4 em branco, prévia com zoom, tinta e PDF de várias folhas no cel
   await page.fill('#character [name=session]', '12');
   await page.fill('#character [name=playedOn]', '2033-05-13');
   await page.check('#character [name=ink][value=musgo]');
+  assert.equal((await characterPDF(page, '#pdf-hero')).pages, 1);
+  await page.click('#preview-hero');
+  await page.waitForSelector('.sheet-viewport svg');
+  assert.equal((await page.locator('.sheet-viewport').textContent()).includes('pinheiros'), false);
+  await page.keyboard.press('Escape');
+  await page.check('#include-hero-notes');
   await page.click('#preview-hero');
   const area = page.locator('.sheet-viewport');
   await area.waitFor();
@@ -499,6 +512,7 @@ test('ficha A4 em branco, prévia com zoom, tinta e PDF de várias folhas no cel
   assert.equal(await page.evaluate(() => localStorage.getItem('bardo.hero')), null);
   await page.click('#character [type=submit]');
   await page.reload();
+  assert(!await page.isChecked('#include-hero-notes'));
   assert.equal(await page.inputValue('#character [name=player]'), 'Mara');
   assert.equal(await page.inputValue('#character [name=playedOn]'), '2033-05-13');
   assert.equal(await page.inputValue('#character [name=ink]:checked'), 'musgo');
@@ -517,6 +531,7 @@ test('a ficha preserva dados da versão anterior e imprime a prévia com seguran
   assert.equal(new URL(page.url()).hash, '#ficha');
   assert.equal(await page.inputValue('#character [name=player]'), '');
   assert.equal(await page.inputValue('#character [name=ink]:checked'), 'vinho');
+  await page.check('#include-hero-notes');
   await page.click('#preview-hero');
   await page.waitForSelector('.sheet-viewport svg');
   assert.match(await page.locator('.sheet-viewport').textContent(), /Lanterna e bússola/);
@@ -539,6 +554,14 @@ test('ficha pronta para impressão, com acentos e notas longas', async t => {
   const note = 'Uma trilha entre os salgueiros.\n'.repeat(68);
   await page.fill('#character textarea[name=notes]', note);
   await page.evaluate(() => { window.print = () => window.dispatchEvent(new Event('beforeprint')); });
+  await page.click('#print-hero');
+  assert.equal(await page.locator('#print-sheet dd').last().textContent(), '');
+  await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+  await page.check('#include-hero-notes');
+  await page.fill('#character textarea[name=notes]', 'Segredo');
+  assert(!await page.isChecked('#include-hero-notes'));
+  await page.fill('#character textarea[name=notes]', note);
+  await page.check('#include-hero-notes');
   await page.click('#print-hero');
   await page.emulateMedia({ media: 'print' });
   assert.equal(await page.locator('#print-sheet dd').first().textContent(), 'Áurea <a vigia>');

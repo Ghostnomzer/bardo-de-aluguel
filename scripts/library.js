@@ -65,6 +65,7 @@ const library = (() => {
     items: ['Equipamento', 'Arco, corda e uma lanterna'],
     session: ['Sessão'], playedOn: ['Data da sessão'], notes: ['Anotações da campanha', 'Aliados, pistas, promessas…'],
   };
+  const limits = { name: 120, trade: 120, player: 72, campaign: 72, skill: 120, motive: 120, items: 350, session: 5, playedOn: 10, notes: 3000 };
   const defaultHero = { ...Object.fromEntries(Object.keys(fields).map(key => [key, ''])), ink: 'vinho' };
   let character = { ...defaultHero, ...read('hero', {}) };
   if (!Object.hasOwn(folio.inks, character.ink)) character.ink = defaultHero.ink;
@@ -74,12 +75,12 @@ const library = (() => {
   const currentHero = form => Object.fromEntries(new FormData(form));
   function forPaper(form) {
     const values = currentHero(form);
+    if (!$('#include-hero-notes', form).checked) values.notes = '';
     values.playedOn = values.playedOn.split('-').reverse().join('/');
     return values;
   }
 
   function sheet() {
-    const limits = { player: 72, campaign: 72, items: 350 };
     return `
       <img src="assets/icons/selo.svg" width="52" height="52" alt="" class="seal sheet-seal">
       <form id="character">
@@ -87,15 +88,19 @@ const library = (() => {
           ${Object.entries(fields).filter(([, field]) => field[1]).map(([key, [label, placeholder]]) => `
             <label class="${['items', 'notes'].includes(key) ? 'wide' : ''}">${label}
               ${['notes', 'skill', 'motive', 'items'].includes(key)
-                ? `<textarea name="${key}" maxlength="${key === 'notes' ? 3000 : limits[key] || 120}" rows="${key === 'notes' ? 3 : 1}" placeholder="${placeholder}">${escapeText(character[key])}</textarea>`
-                : `<input name="${key}" maxlength="${limits[key] || 120}" placeholder="${placeholder}" value="${escapeText(character[key])}" ${key === 'name' ? 'required' : ''} ${key === 'campaign' ? 'list="campaigns"' : ''}>`}
+                ? `<textarea name="${key}" maxlength="${limits[key]}" rows="${key === 'notes' ? 3 : 1}" placeholder="${placeholder}"></textarea>`
+                : `<input name="${key}" maxlength="${limits[key]}" placeholder="${placeholder}" value="${escapeText(character[key])}" ${key === 'name' ? 'required' : ''} ${key === 'campaign' ? 'list="campaigns"' : ''}>`}
             </label>`).join('')}
         </div>
         <datalist id="campaigns">${adventures.map(a => `<option value="${escapeText(a.title)}"></option>`).join('')}</datalist>
+        <label class="share-notes" hidden>
+          <input id="include-hero-notes" type="checkbox" autocomplete="off">
+          <span>Incluir anotações no PDF, no TXT e na impressão</span>
+        </label>
         <details class="sheet-session" ${character.session || character.playedOn ? 'open' : ''}>
           <summary>Sessão e data <span>(opcional)</span></summary>
           <div class="form-grid">
-            <label>Número da sessão<input name="session" inputmode="numeric" maxlength="5" placeholder="1" value="${escapeText(character.session)}"></label>
+            <label>Número da sessão<input name="session" inputmode="numeric" pattern="[0-9]{1,5}" title="Use até cinco algarismos." maxlength="${limits.session}" placeholder="1" value="${escapeText(character.session)}"></label>
             <label>Data da sessão<input type="date" name="playedOn" max="9999-12-31" value="${escapeText(character.playedOn)}"></label>
           </div>
         </details>
@@ -119,7 +124,8 @@ const library = (() => {
           <button class="text-link" type="button" id="clear-hero" aria-haspopup="dialog">Limpar</button>
         </div>
         <p class="privacy" id="hero-status" role="status">${dirty ? 'Há alterações para salvar.' : 'Uma ficha por navegador. Baixe uma cópia antes de trocar de personagem.'}</p>
-      </form>`;
+      </form>
+      ${backupButton()}`;
   }
 
   function preparePrint() {
@@ -217,7 +223,10 @@ const library = (() => {
   function wireSheet() {
     const form = $('#character');
     const status = $('#hero-status');
-    // Alguns leitores móveis ainda não implementam field-sizing.
+    // Atribuir pelo DOM preserva inclusive uma quebra inicial de linha.
+    for (const field of $$('textarea', form)) field.value = character[field.name];
+    const share = privateNotesChoice(form);
+    // Alguns navegadores móveis ainda não implementam field-sizing.
     if (!CSS.supports('field-sizing', 'content')) {
       const grow = el => {
         el.style.height = 'auto';
@@ -257,7 +266,8 @@ const library = (() => {
       form.elements.name.setCustomValidity(character.name ? '' : 'Digite o nome do personagem.');
       return form.reportValidity();
     }
-    form.addEventListener('input', () => {
+    form.addEventListener('input', event => {
+      if (event.target === share) return;
       form.elements.name.setCustomValidity('');
       character = currentHero(form);
       dirty = true;
@@ -283,7 +293,7 @@ const library = (() => {
     };
     $('#clear-hero').addEventListener('click', () => {
       openDialog(`<h2 id="dialog-title">Limpar a ficha?</h2>
-        <p>Esta ação apaga os campos e a cópia salva neste navegador.</p>
+        <p>Esta ação apaga a ficha atual. As cópias de segurança são gerenciadas em Backup e restauração.</p>
         <div class="form-actions"><button class="btn wine" id="erase">Apagar ficha</button><button class="text-link" id="cancel-erase">Cancelar</button></div>`);
       $('#cancel-erase').onclick = () => modal.close();
       $('#erase').onclick = () => {
@@ -457,5 +467,19 @@ const library = (() => {
     }
   });
   show(chapter);
-  return { show, showCreature, recordRoll };
+  function snapshot() {
+    const form = $('#character');
+    const value = form ? currentHero(form) : { ...character };
+    const saved = { ...defaultHero, ...records.original('hero') };
+    return { value, dirty: dirty || Object.keys(defaultHero).some(k => value[k] !== saved[k]) };
+  }
+  function restore(value) {
+    character = { ...value };
+    dirty = false;
+    if (chapter === 'ficha') {
+      show('ficha');
+      $('#hero-status').textContent = 'Ficha restaurada neste navegador.';
+    }
+  }
+  return { show, showCreature, recordRoll, snapshot, restore, limits, fields, defaultHero };
 })();

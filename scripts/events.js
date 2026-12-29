@@ -6,24 +6,32 @@ const planner = (() => {
   const format = (date, options) => date.toLocaleDateString('pt-BR', options);
   const longDate = date => format(date, { day: 'numeric', month: 'long' });
   const dateOf = isoDate => new Date(isoDate + 'T12:00:00');
-  const inOrder = (a, b) => (a.date + a.time).localeCompare(b.date + b.time);
+  const instants = new WeakMap();
+  function schedule(item) {
+    if (!instants.has(item)) instants.set(item, meetingClock.resolve(item));
+    return instants.get(item);
+  }
+  const inOrder = (a, b) => schedule(a).instant - schedule(b).instant;
+  const zoneNote = item => item.timeZone ? ' · ' + escapeText(meetingClock.name(item.timeZone)) : '';
+  let unsaved = false;
   const days = $('#days');
   const sessions = $('#sessions');
   let selected = new Date();
   let entries = read('agenda', []);
   if (!Array.isArray(entries)) entries = [];
-  entries = entries.filter(e => e && ['title', 'date', 'time','id'].every(k => typeof e[k] === 'string') &&
-    /^\d{4}-\d{2}-\d{2}$/.test(e.date) && /^\d\d:\d\d$/.test(e.time) && /^[a-zA-Z0-9-]+$/.test(e.id));
+  entries = entries.filter(e => e && typeof e.title === 'string' && typeof e.id === 'string' && /^[a-zA-Z0-9-]+$/.test(e.id))
+    .map(e => ({ ...e, hours: String(e.hours ?? 3), notes: e.notes ?? '', timeZone: e.timeZone ?? '' }))
+    .filter(e => !schedule(e).error);
 
   function noticeBoard() {
-    const upcoming = entries.filter(e => new Date(e.date + 'T' + e.time) >= new Date()).sort(inOrder);
+    const upcoming = entries.filter(e => schedule(e).instant >= Date.now()).sort(inOrder);
     const suggestions = [
       { title: 'Minha primeira mesa', symbol: 'book', note: 'Sugestão para iniciantes' },
       { title: 'Noite de aventuras', symbol: 'swords', note: 'Sugestão de sessão avulsa' },
     ];
     const notices = [...upcoming, ...suggestions].slice(0, 2);
     $('#notices').innerHTML = notices.map((entry, i) => {
-      const info = entry.id ? 'Minha agenda · ' + longDate(dateOf(entry.date)) + ', ' + entry.time : entry.note;
+      const info = entry.id ? 'Minha agenda · ' + longDate(dateOf(entry.date)) + ', ' + entry.time + zoneNote(entry) : entry.note;
       return '<button class="notice" aria-haspopup="dialog" data-notice="' + i + '">' + icon(entry.id ? 'calendar' : entry.symbol) +
         '<span><strong>' + escapeText(entry.title) + '</strong><small>' + info + '</small></span>' + icon('right') + '</button>';
     }).join('');
@@ -62,7 +70,7 @@ const planner = (() => {
     $('#day-title').textContent = longDate(selected);
     const items = entries.filter(e => e.date === iso(selected)).sort(inOrder);
     sessions.innerHTML = items.map(e =>
-      '<button aria-haspopup="dialog" data-id="' + e.id + '">' + icon('clock') + '<span>' + e.time + ' · ' + escapeText(e.title) + '</span>' + icon('quill') + '</button>'
+      '<button aria-haspopup="dialog" data-id="' + e.id + '">' + icon('clock') + '<span>' + e.time + zoneNote(e) + ' · ' + escapeText(e.title) + '</span>' + icon('quill') + '</button>'
     ).join('') || '<p>Nenhum encontro na sua agenda para este dia.</p>';
     noticeBoard();
   }
@@ -100,22 +108,23 @@ const planner = (() => {
   function persist(next, message) {
     entries = next;
     const stored = save('agenda', entries);
+    unsaved = !stored;
     modal.close();
     render();
     notify(stored ? message : 'Armazenamento indisponível. A mudança só vale nesta aba até recarregar.');
     return stored;
   }
 
-  function exportCalendar(item) {
+  function exportCalendar(item, includeNotes) {
     const text = str => String(str).replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/[,;]/g, '\\$&');
-    // Horário local flutuante, para abrir na agenda de quem criou o encontro.
-    const start = (item.date + 'T' + item.time).replace(/[-:]/g, '') + '00';
+    const start = schedule(item).stamp;
     const stamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
     const lines = [
       'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Bardo de Aluguel//Agenda pessoal//PT',
       'BEGIN:VEVENT', 'UID:' + item.id + '@bardo.local', 'DTSTAMP:' + stamp,
       'DTSTART:' + start, 'DURATION:PT' + item.hours + 'H', 'SUMMARY:' + text(item.title),
-      'DESCRIPTION:' + text(item.notes || ''), 'END:VEVENT', 'END:VCALENDAR',
+      ...(includeNotes && item.notes ? ['DESCRIPTION:' + text(item.notes)] : []),
+      'END:VEVENT', 'END:VCALENDAR',
     ];
     const encoder = new TextEncoder();
     function fold(line) {
@@ -132,12 +141,14 @@ const planner = (() => {
     download('mesa-' + item.date + '.ics', 'text/calendar;charset=utf-8', lines.map(fold).join('\r\n') + '\r\n');
   }
 
-  function invitation(item, form) {
+  function invitation(item, form, includeNotes) {
     const when = format(dateOf(item.date), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
     const length = item.hours + (item.hours === '1' ? ' hora' : ' horas');
     const adventure = adventures.find(a => a.title.toLowerCase() === item.title.toLowerCase());
     const url = adventure ? questAddress(adventure) : '';
-    const message = ['Vamos jogar RPG?', item.title, when + ', às ' + item.time, 'Duração de ' + length, url].filter(Boolean).join('\n');
+    const dateLine = when + ', às ' + item.time + ' · ' + schedule(item).label;
+    const notes = includeNotes ? item.notes.trim() : '';
+    const message = ['Vamos jogar RPG?', item.title, dateLine, 'Duração de ' + length, notes, url].filter(Boolean).join('\n');
     const heading = $('#dialog-title');
     const previous = heading.textContent;
     const panel = document.createElement('div');
@@ -151,12 +162,13 @@ const planner = (() => {
           ${icon('letter')}
           <p>Vamos jogar RPG?</p>
           <h3>${escapeText(item.title)}</h3>
-          <p>${when}, às ${item.time}</p>
+          <p>${escapeText(dateLine)}</p>
           <p>Duração de ${length}</p>
+          ${notes ? '<p class="invited-notes">' + escapeText(notes) + '</p>' : ''}
           ${url ? '<a href="' + url + '" target="_blank" rel="noopener noreferrer">' + icon('compass') + ' Ver a aventura</a>' : ''}
         </div>
       </div>
-      <p class="privacy">O convite inclui os dados acima, sem as suas anotações. Copie o texto para enviar ao grupo.</p>
+      <p class="privacy">${notes ? 'Este convite inclui as anotações acima.' : 'O convite mantém suas anotações em sigilo.'} Copie o texto para enviar ao grupo.</p>
       <div class="form-actions">
         <button class="btn wine" id="copy-invite">${icon('copy')}Copiar convite</button>
         <button class="text-link" id="back-invite">${icon('left')}Voltar ao encontro</button>
@@ -199,11 +211,14 @@ const planner = (() => {
             <datalist id="quest-names">${adventures.map(a => '<option value="' + a.title + '"></option>').join('')}</datalist>
           </label>
           <label>Data<input required name="date" type="date" min="1900-01-01" max="9999-12-31" value="${entry.date || iso(new Date())}"></label>
-          <label>Hora local<input required name="time" type="time" value="${entry.time || '19:00'}"></label>
+          <label>Hora<input required name="time" type="time" aria-describedby="zone-hint" value="${entry.time || '19:00'}"></label>
+          <label class="wide">Fuso do encontro<select name="timeZone" aria-describedby="zone-hint">${meetingClock.options(entry.timeZone)}</select></label>
+          <p class="wide zone-hint" id="zone-hint" aria-live="polite"></p>
           <label class="wide">Duração em horas<input name="hours" type="number" min="1" max="24" step="1" required value="${escapeText(entry.hours || 3)}"></label>
-          <label class="wide">Anotações<textarea name="notes" maxlength="800" rows="2" placeholder="Local, participantes e materiais">${escapeText(entry.notes || '')}</textarea></label>
+          <label class="wide">Anotações<textarea name="notes" maxlength="800" rows="2" placeholder="Local, participantes e materiais"></textarea></label>
         </div>
-        <p class="privacy">Agenda pessoal. Combine vagas e valores com o Bardo. O arquivo .ics inclui as anotações.</p>
+        <label class="share-notes"><input type="checkbox" id="include-event-notes" autocomplete="off"><span>Incluir minhas anotações no convite e no .ics</span></label>
+        <p class="privacy">Suas anotações são privadas por padrão. Salvar um encontro não reserva uma mesa.</p>
         <div class="form-actions">
           <button class="btn wine" type="submit">${icon('save')}Salvar encontro</button>
           <button class="text-link" type="button" id="preview-invite">${icon('letter')}Ver convite</button>
@@ -218,13 +233,40 @@ const planner = (() => {
       </form>`);
     const form = $('#event-form');
     const title = form.elements.namedItem('title');
+    const fields = form.elements;
+    fields.notes.value = entry.notes || '';
+    const share = privateNotesChoice(form);
+
+    function timeHint() {
+      const hint = $('#zone-hint');
+      const zone = fields.timeZone.value;
+      const when = meetingClock.resolve({ date: fields.date.value, time: fields.time.value, timeZone: zone });
+      fields.time.setCustomValidity(fields.date.value && fields.time.value && when.error || '');
+      if (!zone) {
+        hint.textContent = 'A hora será a mesma em todos os calendários. Para uma mesa remota, escolha o fuso de quem organiza.';
+      } else if (when.error) {
+        hint.textContent = when.error;
+      } else {
+        const local = new Date(when.instant).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+        hint.textContent = (when.repeated ? 'Hora repetida. Vale a primeira ocorrência. ' : '') +
+          when.label + ' · No seu aparelho, ' + local + '. O .ics ajusta o horário de cada participante.';
+      }
+      hint.classList.toggle('invalid-time', Boolean(zone && when.error));
+      return !when.error;
+    }
+    for (const field of [fields.timeZone, fields.date, fields.time]) {
+      field.addEventListener('input', timeHint);
+      field.addEventListener('change', timeHint);
+    }
+    timeHint();
     title.addEventListener('input', () => title.setCustomValidity(''));
     function values() {
       const item = Object.fromEntries(new FormData(form));
       item.title = item.title.trim();
       title.setCustomValidity(item.title ? '' : 'Digite o nome da sessão.');
-      if (!form.reportValidity()) return null;
-      return { ...item, id };
+      const validTime = timeHint();
+      if (!form.reportValidity() || !validTime) return null;
+      return { ...item, hours: String(Number(item.hours)), id };
     }
     form.onsubmit = event => {
       event.preventDefault();
@@ -236,11 +278,11 @@ const planner = (() => {
     };
     $('#export-event').onclick = () => {
       const item = values();
-      if (item) exportCalendar(item);
+      if (item) exportCalendar(item, share.checked);
     };
     $('#preview-invite').onclick = () => {
       const item = values();
-      if (item) invitation(item, form);
+      if (item) invitation(item, form, share.checked);
     };
     if (entry.id) {
       $('#delete-event').onclick = () => {
@@ -274,8 +316,22 @@ const planner = (() => {
       animation.onfinish = () => particle.remove();
     }
   }
+  function snapshot() {
+    return { value: entries.map(item => ({ ...item })), dirty: unsaved };
+  }
+  function restore(value) {
+    entries = value;
+    unsaved = false;
+    if (entries.length && !entries.some(e => e.date === iso(selected))) {
+      const sorted = [...entries].sort(inOrder);
+      const target = sorted.find(e => schedule(e).instant >= Date.now()) || sorted.at(-1);
+      selected = dateOf(target.date);
+    }
+    render();
+  }
+  $('.agenda').insertAdjacentHTML('beforeend', backupButton());
   render();
-  return { edit };
+  return { edit, snapshot, restore };
 })();
 
 const benefits = [

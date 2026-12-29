@@ -35,15 +35,59 @@ As 14 faixas originais ficam em [assets/audio](assets/audio). Cada arquivo MP3 m
 
 Na [ficha](https://ghostnomzer.github.io/bardo-de-aluguel/#ficha), informe o nome e os detalhes do personagem. Em **Campanha**, escolha uma das sete aventuras ou escreva um título. A identificação de quem joga, a sessão e a data são opcionais.
 
-Escolha a cor da tinta e abra **Ver ficha** para conferir o papel A4. É possível ampliar e percorrer as páginas. As anotações extensas continuam em folhas numeradas do diário, com a identificação da campanha. **Baixar PDF** usa o conteúdo atual do formulário, mesmo antes de salvar.
+Escolha a cor da tinta e abra **Ver ficha** para conferir o papel A4. É possível ampliar e percorrer as páginas. **Baixar PDF** usa o conteúdo atual do formulário, mesmo antes de salvar.
+
+As anotações ficam na ficha salva neste navegador. Marque **Incluir anotações no PDF, no TXT e na impressão** para que apareçam também na prévia e nesses documentos. Alterar as notas ou reabrir a ficha desmarca essa opção. As anotações extensas continuam em folhas numeradas do diário, com a identificação da campanha.
 
 Para escrever à mão ou digitar em um leitor de PDF compatível, baixe o [modelo preenchível com dez campos](assets/ficha/ficha-de-personagem.pdf). Na prévia de uma ficha já preenchida, **Em branco** oferece o mesmo modelo na cor escolhida e mantém os dados do formulário. O arquivo personalizado tem texto selecionável e disposição fixa. Use a ficha do navegador para fazer alterações e gerar outra cópia.
+
+## Backup e restauração
+
+Na ficha ou na agenda, abra **Backup e restauração**. Escolha a ficha, a agenda ou as duas e use **Baixar JSON**. A cópia da ficha inclui os dados que estão no formulário, mesmo antes de salvar. Para conservar também as notas, marque **Incluir anotações privadas**. Essa opção começa desligada e volta a ficar desligada quando a seleção muda. Quem receber o arquivo poderá ler os campos incluídos.
+
+Para transferir os dados, abra a mesma janela no outro aparelho e use **Escolher arquivo JSON**. Confira o personagem e as sessões, selecione o que quer restaurar e confirme a substituição, se houver. A agenda selecionada é substituída por inteiro, inclusive se a lista importada estiver vazia. Uma cópia sem notas traz os respectivos campos vazios. Cancelar mantém a versão anterior.
+
+Antes de aplicar a seleção, o navegador protege os registros anteriores, inclusive as anotações. A **Última cópia de segurança** permite recuperar separadamente os dados salvos e eventuais rascunhos da aba. Uma nova substituição ocupa o lugar dessa cópia. **Apagar cópia de segurança** tem confirmação própria e preserva os dados atuais. Guarde também um arquivo fora do navegador, pois limpar o armazenamento local apaga a cópia de segurança.
+
+### Formato do arquivo
+
+O JSON é lido em UTF-8 no próprio aparelho. O limite é de 4 MiB por arquivo e 2.000 encontros por agenda. Os campos da versão 2 incluem `format`, `version`, `exportedAt` em UTC com milissegundos, `includesNotes` e pelo menos um dos dois blocos, `hero` ou `agenda`. Exemplo de um arquivo com ambos os blocos.
+
+```json
+{
+  "format": "bardo-de-aluguel",
+  "version": 2,
+  "exportedAt": "2031-05-23T12:00:00.000Z",
+  "includesNotes": false,
+  "hero": {
+    "name": "Lia", "trade": "Vigia", "player": "", "campaign": "O Cervo de Vidro",
+    "skill": "Ler rastros", "motive": "Atravessar o rio", "items": "Lanterna",
+    "session": "2", "playedOn": "2031-05-23", "notes": "", "ink": "musgo"
+  },
+  "agenda": [
+    {
+      "id": "mesa-um", "title": "O Cervo de Vidro", "date": "2031-05-23",
+      "time": "19:00", "timeZone": "America/Sao_Paulo", "hours": "3", "notes": ""
+    }
+  ]
+}
+```
+
+A versão 1 aceita a ficha com os seis campos originais, encontros sem fuso e a duração como número inteiro. A data de exportação e a indicação de notas são opcionais nessa versão. Campos desconhecidos, tipos incorretos, versões incompatíveis, datas inexistentes e identificadores repetidos impedem a importação inteira. O portal mantém os registros em `bardo.hero` e `bardo.agenda`, a cópia anterior em `bardo.safety` e os valores da operação em andamento em `bardo.restoring`. Se uma gravação for interrompida, a próxima abertura tenta repor os valores originais antes de ler a ficha e a agenda.
+
+## Fusos e convites
+
+**Hora local, sem conversão** conserva o horário informado em qualquer calendário. Para uma mesa remota, escolha o fuso de quem organiza. O portal mostra a hora equivalente neste aparelho e grava o instante em UTC no arquivo .ics, conforme a [seção 3.3.5 da RFC 5545](https://www.rfc-editor.org/rfc/rfc5545.html#section-3.3.5). O encontro permanece no dia indicado pelo organizador na agenda do portal. A ordenação do mural considera o instante do encontro.
+
+As regras do fuso usam a data da sessão. O portal pede outra hora quando a mudança de horário torna aquela hora inexistente. Se houver duas ocorrências, o formulário avisa que usará a primeira. Os fusos disponíveis dependem dos dados de horário instalados no navegador.
+
+O convite de texto e o arquivo .ics omitem as anotações por padrão. A opção para incluí-las vale apenas naquela edição e se desmarca ao modificar as notas. Confira a prévia antes de copiar o convite para o grupo.
 
 ## Uso e privacidade
 
 A ficha, os encontros e a preferência de pausa usam `localStorage` no navegador em que foram salvos. Trocar de dispositivo, domínio ou navegador não transfere os dados. Limpar o armazenamento local apaga os registros. Use **Baixar PDF**, **Baixar TXT** e **Baixar .ics** para guardar cópias. A opção **Imprimir** também funciona com a ficha em branco. O dispositivo monta os arquivos localmente. Dados de personagens e da mesa ficam no navegador ou nas cópias que você decidir guardar.
 
-O arquivo de calendário usa o horário local informado e contém as anotações. **Ver convite** mostra apenas o título, a data, o horário, a duração e o link da aventura reconhecida. O visitante decide se quer copiar esse texto e enviar por outro aplicativo. A agenda não faz reservas nem envia mensagens. O portal carrega as artes e fontes localmente e dispensa rastreadores.
+O visitante escolhe quando salvar uma cópia ou enviar o convite por outro aplicativo. A agenda não faz reservas nem envia mensagens. O portal carrega as artes e fontes localmente e dispensa rastreadores.
 
 Os links copiados, a URL canônica e a imagem de compartilhamento apontam para o GitHub Pages deste projeto. Ao mudar de domínio, atualize os metadados de [index.html](index.html) e os testes correspondentes.
 
@@ -77,7 +121,11 @@ Também é possível testar em Chrome ou Edge instalados, definindo `BROWSER_CHA
 | [scripts/ficha.js](scripts/ficha.js) | Medidas em pontos, paletas, quebra de linhas e paginação da folha A4 |
 | [scripts/ficha-pdf.js](scripts/ficha-pdf.js) | Exportação local do documento, fontes e formulário PDF |
 | [assets/ficha](assets/ficha) | Modelo A4, elmo, dragão, selo e fontes de impressão |
-| [scripts/events.js](scripts/events.js) | Mural, agenda, benefícios e planos |
+| [scripts/events.js](scripts/events.js) | Mural, agenda, benefícios, planos e privacidade dos convites |
+| [scripts/time.js](scripts/time.js) | Fusos, mudanças de horário e conversão para UTC |
+| [scripts/core.js](scripts/core.js) | Funções comuns, gravação e recuperação após falhas |
+| [scripts/backup.js](scripts/backup.js) | Validação do JSON, prévia e restauração seletiva |
+| [styles/backup.css](styles/backup.css) | Controles da cópia e do fuso nos pergaminhos |
 | [styles/base.css](styles/base.css) | Cores, fontes, molduras, botões e papel |
 | [styles/motion.css](styles/motion.css) | Animações por toque, efeitos leves no celular e alternativas estáticas |
 
