@@ -433,12 +433,111 @@ test('busca no acervo por nome, ano e termos sem acento', async t => {
   assert(await page.locator('dialog').isHidden());
 });
 
+async function characterPDF(page, button) {
+  const [file] = await Promise.all([page.waitForEvent('download'), page.click(button)]);
+  const bytes = await readFile(await file.path());
+  const pdf = bytes.toString('latin1');
+  assert.equal(pdf.startsWith('%PDF-1.7'), true);
+  assert.equal(pdf.endsWith('%%EOF\n'), true);
+  assert.equal(pdf.includes('/MediaBox [0 0 595.28 841.89]'), true);
+  const offset = Number(/startxref\n(\d+)\n%%EOF/.exec(pdf)[1]);
+  const table = pdf.slice(offset).split('\n');
+  assert.equal(table[0], 'xref');
+  const count = Number(table[1].split(' ')[1]);
+  for (let i = 1; i < count; i++) {
+    const from = Number(table[i + 2].slice(0, 10));
+    assert.equal(pdf.startsWith(i + ' 0 obj\n', from), true, 'endereço do objeto ' + i);
+  }
+  return {
+    file: file.suggestedFilename(), pages: (pdf.match(/\/Type \/Page\b/g) || []).length,
+    fields: (pdf.match(/\/Subtype \/Widget\b/g) || []).length,
+    form: pdf.includes('/AcroForm '),
+  };
+}
+
+test('ficha A4 em branco, prévia com zoom, tinta e PDF de várias folhas no celular', async t => {
+  const page = await open(t, '#ficha', 320, { reducedMotion: 'reduce' });
+  await page.waitForSelector('.sheet-sample svg');
+  assert.equal(await page.locator('.chapters [aria-pressed=true]').getAttribute('data-chapter'), 'ficha');
+  assert.equal(await page.evaluate(() => typeof window.bardoPDF), 'undefined');
+  assert.deepEqual(await characterPDF(page, '#pdf-hero'), {
+    file: 'ficha-de-personagem.pdf', fields: 10, pages: 1, form: true,
+  });
+  const title = 'Áurea <a vigia> & companhia';
+  const journal = 'A lua surgiu entre os pinheiros.\n'.repeat(55) + 'Fim da sessão.';
+  await page.fill('#character [name=name]', title);
+  await page.fill('#character [name=player]', 'Mara');
+  await page.fill('#character [name=campaign]', 'O Cervo de Vidro');
+  await page.fill('#character [name=notes]', journal);
+  await page.click('.sheet-session summary');
+  await page.fill('#character [name=session]', '12');
+  await page.fill('#character [name=playedOn]', '2033-05-13');
+  await page.check('#character [name=ink][value=musgo]');
+  await page.click('#preview-hero');
+  const area = page.locator('.sheet-viewport');
+  await area.waitFor();
+  assert((await area.textContent()).includes(title));
+  assert((await area.textContent()).includes('13/05/2033'));
+  assert.equal(await area.locator('a').count(), 0);
+  assert.equal(await area.locator('text').first().getAttribute('fill'), '#265340');
+  await page.click('.sheet-zoom');
+  assert.equal(await area.evaluate(el => el.scrollWidth > el.clientWidth), true);
+  await page.click('.sheet-zoom');
+  await page.click('.sheet-next');
+  assert((await area.textContent()).includes('Diário de campanha'));
+  await page.click('.sheet-next');
+  assert((await area.textContent()).includes('Fim da sessão.'));
+  assert.deepEqual(await characterPDF(page, '#preview-pdf'), {
+    file: 'ficha-aurea-a-vigia-companhia.pdf', fields: 0, pages: 3, form: false,
+  });
+  await page.click('.sheet-blank');
+  assert.equal((await area.textContent()).includes('Mara'), false);
+  assert.equal(await page.locator('.sheet-pager').isHidden(), true);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  await page.keyboard.press('Escape');
+  assert.equal(await page.inputValue('#character textarea[name=notes]'), journal);
+  assert.equal(await page.evaluate(() => localStorage.getItem('bardo.hero')), null);
+  await page.click('#character [type=submit]');
+  await page.reload();
+  assert.equal(await page.inputValue('#character [name=player]'), 'Mara');
+  assert.equal(await page.inputValue('#character [name=playedOn]'), '2033-05-13');
+  assert.equal(await page.inputValue('#character [name=ink]:checked'), 'musgo');
+  assert.equal(await page.inputValue('#character textarea[name=notes]'), journal);
+});
+
+test('a ficha preserva dados da versão anterior e imprime a prévia com segurança', async t => {
+  const page = await open(t, '#biblioteca', 1024, { reducedMotion: 'reduce' });
+  await page.evaluate(() => localStorage.setItem('bardo.hero', JSON.stringify({
+    name: 'Lia', trade: 'Vigia da mata', skill: 'Rastrear', motive: 'Seguir o cervo',
+    items: 'Lanterna e bússola', notes: '</text><img src=x onerror=alert(1)>',
+  })));
+  assert.equal(await page.evaluate(() => !!window.bardoGravuras || !!window.bardoTipos), false);
+  await page.reload();
+  await page.click('.chapters [data-chapter=ficha]');
+  assert.equal(new URL(page.url()).hash, '#ficha');
+  assert.equal(await page.inputValue('#character [name=player]'), '');
+  assert.equal(await page.inputValue('#character [name=ink]:checked'), 'vinho');
+  await page.click('#preview-hero');
+  await page.waitForSelector('.sheet-viewport svg');
+  assert.match(await page.locator('.sheet-viewport').textContent(), /Lanterna e bússola/);
+  assert.equal(await page.locator('.sheet-viewport img').count(), 0);
+  await scan(page);
+  await page.click('.sheet-blank');
+  await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
+  assert.equal(await page.locator('#print-sheet .folio-page').count(), 1);
+  assert.equal((await page.locator('#print-sheet').textContent()).includes('Lia'), false);
+  await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+  await page.keyboard.press('Escape');
+  await page.click('.chapters [data-chapter=oficina]');
+  assert.equal(new URL(page.url()).hash, '#biblioteca');
+});
+
 test('ficha pronta para impressão, com acentos e notas longas', async t => {
   const page = await open(t, '#biblioteca', 1280, { reducedMotion: 'reduce' });
   await page.click('.chapters [data-chapter="ficha"]');
   await page.fill('#character [name="name"]', 'Áurea <a vigia>');
   const note = 'Uma trilha entre os salgueiros.\n'.repeat(68);
-  await page.fill('#character textarea', note);
+  await page.fill('#character textarea[name=notes]', note);
   await page.evaluate(() => { window.print = () => window.dispatchEvent(new Event('beforeprint')); });
   await page.click('#print-hero');
   await page.emulateMedia({ media: 'print' });
@@ -449,7 +548,7 @@ test('ficha pronta para impressão, com acentos e notas longas', async t => {
   await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
   await page.emulateMedia({ media: 'screen' });
   assert.equal(await page.locator('#print-sheet').count(), 0);
-  assert.equal(await page.inputValue('#character textarea'), note);
+  assert.equal(await page.inputValue('#character textarea[name=notes]'), note);
 });
 
 test('auditoria de acessibilidade no portal, no celular e nas janelas', async t => {

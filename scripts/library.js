@@ -58,30 +58,64 @@ const library = (() => {
       </div>`;
   }
 
-  const defaultHero = { name: '', trade: '', skill: '', motive: '', items: '', notes: '' };
-  let character = { ...defaultHero, ...read('hero', {}) };
-  let dirty = false;
   const fields = {
     name: ['Nome', 'Lia'], trade: ['Ocupação ou classe', 'Vigia da mata'],
+    player: ['Jogador(a)', 'Seu nome ou apelido'], campaign: ['Campanha', 'O Cervo de Vidro'],
     skill: ['Habilidade', 'Ler rastros'], motive: ['Motivação', 'Encontrar meu irmão'],
-    items: ['Equipamento', 'Arco, corda e uma lanterna'], notes: ['Anotações da campanha', 'Aliados, pistas, promessas…'],
+    items: ['Equipamento', 'Arco, corda e uma lanterna'],
+    session: ['Sessão'], playedOn: ['Data da sessão'], notes: ['Anotações da campanha', 'Aliados, pistas, promessas…'],
   };
+  const defaultHero = { ...Object.fromEntries(Object.keys(fields).map(key => [key, ''])), ink: 'vinho' };
+  let character = { ...defaultHero, ...read('hero', {}) };
+  if (!Object.hasOwn(folio.inks, character.ink)) character.ink = defaultHero.ink;
+  let dirty = false;
+  let preview = null;
+  let fieldObserver;
+  const currentHero = form => Object.fromEntries(new FormData(form));
+  function forPaper(form) {
+    const values = currentHero(form);
+    values.playedOn = values.playedOn.split('-').reverse().join('/');
+    return values;
+  }
+
   function sheet() {
+    const limits = { player: 72, campaign: 72, items: 350 };
     return `
       <img src="assets/icons/selo.svg" width="52" height="52" alt="" class="seal sheet-seal">
       <form id="character">
         <div class="form-grid">
-          ${Object.entries(fields).map(([key, [label, placeholder]], n) => `
-            <label class="${n > 3 ? 'wide' : ''}">${label}
-              ${key === 'notes'
-                ? `<textarea name="notes" maxlength="3000" rows="3" placeholder="${placeholder}">${escapeText(character[key])}</textarea>`
-                : `<input name="${key}" maxlength="${n === 4 ? 350 : 120}" placeholder="${placeholder}" value="${escapeText(character[key])}" ${!n ? 'required' : ''}>`}
+          ${Object.entries(fields).filter(([, field]) => field[1]).map(([key, [label, placeholder]]) => `
+            <label class="${['items', 'notes'].includes(key) ? 'wide' : ''}">${label}
+              ${['notes', 'skill', 'motive', 'items'].includes(key)
+                ? `<textarea name="${key}" maxlength="${key === 'notes' ? 3000 : limits[key] || 120}" rows="${key === 'notes' ? 3 : 1}" placeholder="${placeholder}">${escapeText(character[key])}</textarea>`
+                : `<input name="${key}" maxlength="${limits[key] || 120}" placeholder="${placeholder}" value="${escapeText(character[key])}" ${key === 'name' ? 'required' : ''} ${key === 'campaign' ? 'list="campaigns"' : ''}>`}
             </label>`).join('')}
         </div>
-        <div class="form-actions">
+        <datalist id="campaigns">${adventures.map(a => `<option value="${escapeText(a.title)}"></option>`).join('')}</datalist>
+        <details class="sheet-session" ${character.session || character.playedOn ? 'open' : ''}>
+          <summary>Sessão e data <span>(opcional)</span></summary>
+          <div class="form-grid">
+            <label>Número da sessão<input name="session" inputmode="numeric" maxlength="5" placeholder="1" value="${escapeText(character.session)}"></label>
+            <label>Data da sessão<input type="date" name="playedOn" max="9999-12-31" value="${escapeText(character.playedOn)}"></label>
+          </div>
+        </details>
+        <div class="sheet-tools">
+          <button id="preview-hero" type="button" aria-haspopup="dialog" class="text-link">
+            <span class="sheet-sample" aria-hidden="true"></span>
+            <span>Ver ficha <span class="sheet-size">PDF · A4</span></span>
+          </button>
+          <fieldset class="ink-set">
+            <legend>Cor da tinta</legend>
+            <div>${Object.entries(folio.inks).map(([key, [label, color]]) => `
+              <label style="--dye:${color}"><input type="radio" name="ink" value="${key}" ${character.ink === key ? 'checked' : ''}><span>${label}</span></label>`).join('')}
+            </div>
+          </fieldset>
+        </div>
+        <div class="form-actions sheet-actions">
           <button class="btn wine" type="submit">${icon('save')}Salvar ficha</button>
-          <button class="text-link" type="button" id="export-hero">${icon('download')}Baixar ficha</button>
+          <button class="btn wine" type="button" id="pdf-hero">${icon('download')}Baixar PDF</button>
           <button class="text-link" type="button" id="print-hero">${icon('print')}Imprimir</button>
+          <button class="text-link" type="button" id="export-hero">Baixar TXT</button>
           <button class="text-link" type="button" id="clear-hero" aria-haspopup="dialog">Limpar</button>
         </div>
         <p class="privacy" id="hero-status" role="status">${dirty ? 'Há alterações para salvar.' : 'Uma ficha por navegador. Baixe uma cópia antes de trocar de personagem.'}</p>
@@ -90,19 +124,14 @@ const library = (() => {
 
   function preparePrint() {
     const form = $('#character');
-    if (!form || form.closest('[hidden]') || modal.open) return;
-    const values = new FormData(form);
+    if (!form || form.closest('[hidden]') || (modal.open && !preview)) return;
+    const values = modal.open && preview ? preview : forPaper(form);
     const sheet = document.createElement('article');
     sheet.id = 'print-sheet';
     sheet.innerHTML = `
-      <header>
-        <img src="assets/icons/selo.svg" width="66" height="66" alt="">
-        <div><strong>Bardo de Aluguel</strong><h2>Ficha de personagem</h2></div>
-      </header>
-      <dl>
-        ${Object.entries(fields).map(([key,[label]]) =>
-          `<div><dt>${label}</dt><dd>${escapeText(values.get(key) || '')}</dd></div>`).join('')}
-      </dl>`;
+      <dl hidden>${Object.entries(fields).map(([key,[label]]) =>
+        `<div><dt>${label}</dt><dd>${escapeText(values[key])}</dd></div>`).join('')}</dl>
+      ${folio.pages(values, fields).map(folio.svg).join('')}`;
     $('#print-sheet')?.remove();
     document.body.append(sheet);
   }
@@ -110,18 +139,127 @@ const library = (() => {
   window.addEventListener('beforeprint', preparePrint);
   window.addEventListener('afterprint', () => $('#print-sheet')?.remove());
 
+  async function exportPDF(button, values, status) {
+    if (button.disabled) return;
+    button.disabled = true;
+    status.textContent = 'Preparando a ficha…';
+    try {
+      await folio.pdf(values, fields);
+      status.textContent = 'PDF gerado neste dispositivo.' + (dirty ? ' Há alterações para salvar.' : '');
+    } catch {
+      status.textContent = 'Não foi possível gerar o PDF. Tente de novo ou use Imprimir.';
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  function previewHero(values) {
+    const filled = Object.keys(fields).some(key => values[key].trim());
+    let pages, number;
+    openDialog(`<div class="sheet-viewer">
+      <h2 id="dialog-title">Ficha de personagem</h2>
+      <div class="sheet-viewport" tabindex="0" role="region" aria-label="Prévia da ficha"></div>
+      <div class="sheet-controls">
+        <div class="sheet-pager">
+          <button class="sheet-back" aria-label="Folha anterior">${icon('left')}</button>
+          <span aria-live="polite"></span>
+          <button class="sheet-next" aria-label="Próxima folha">${icon('arrow')}</button>
+        </div>
+        <button class="sheet-zoom" aria-pressed="false">Ampliar</button>
+        ${filled ? '<button class="sheet-blank" aria-pressed="false">Em branco</button>' : ''}
+        <button class="btn" id="preview-pdf">${icon('download')}Baixar PDF</button>
+      </div>
+      <p role="status" class="sheet-message"></p>
+    </div>`, false);
+    const area = $('.sheet-viewport');
+    const pager = $('.sheet-pager');
+    const previous = $('.sheet-back'), next = $('.sheet-next');
+    const mode = $('.sheet-blank');
+    const note = $('.sheet-message');
+    function draw(n) {
+      number = Math.max(0, Math.min(pages.length - 1, n));
+      area.innerHTML = folio.svg(pages[number]);
+      area.scrollTo(0, 0);
+      pager.hidden = pages.length === 1;
+      $('span', pager).textContent = (number + 1) + ' / ' + pages.length;
+      previous.disabled = number === 0;
+      next.disabled = number === pages.length - 1;
+    }
+    function render(blank) {
+      preview = blank ? { ...defaultHero, ink: values.ink } : values;
+      mode?.setAttribute('aria-pressed', String(blank));
+      pages = folio.pages(preview, fields);
+      draw(0);
+      note.textContent = blank ? 'PDF preenchível. Digite nos campos ou imprima para escrever à mão.' :
+        'O PDF inclui todas as folhas e as alterações ainda não salvas.';
+    }
+    previous.onclick = () => draw(number - 1);
+    next.onclick = () => draw(number + 1);
+    if (mode) mode.onclick = () => render(mode.getAttribute('aria-pressed') !== 'true');
+    area.onkeydown = event => {
+      if (area.classList.contains('enlarged')) return;
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+        event.preventDefault();
+        draw(number + (event.key === 'ArrowRight' ? 1 : -1));
+      }
+    };
+    $('.sheet-zoom').onclick = event => {
+      const enlarged = area.classList.toggle('enlarged');
+      event.currentTarget.setAttribute('aria-pressed', String(enlarged));
+      event.currentTarget.textContent = enlarged ? 'Ajustar' : 'Ampliar';
+      area.scrollTo(0, 0);
+    };
+    $('#preview-pdf').onclick = event => exportPDF(event.currentTarget, preview, note);
+    modal.addEventListener('close', () => { preview = null; }, { once: true });
+    render(!filled);
+  }
+
   function wireSheet() {
     const form = $('#character');
     const status = $('#hero-status');
+    // Alguns leitores móveis ainda não implementam field-sizing.
+    if (!CSS.supports('field-sizing', 'content')) {
+      const grow = el => {
+        el.style.height = 'auto';
+        el.style.height = el.scrollHeight + 2 + 'px';
+      };
+      const inputs = $$('textarea', form);
+      for (const el of inputs) el.addEventListener('input', () => grow(el));
+      let width;
+      fieldObserver = new ResizeObserver(([entry]) => {
+        if (entry.contentRect.width === width) return;
+        width = entry.contentRect.width;
+        requestAnimationFrame(() => { if (width && form.isConnected) inputs.forEach(grow); });
+      });
+      fieldObserver.observe(form);
+    }
+    const sample = $('.sheet-sample', form);
+    function updateSample() {
+      if (!form.isConnected) return;
+      const blank = { ...defaultHero, ink: form.elements.ink.value };
+      sample.innerHTML = folio.svg(folio.pages(blank, fields)[0]);
+    }
+    folio.ready().then(updateSample).catch(() => { sample.hidden = true; });
+    $('.ink-set', form).addEventListener('change', updateSample);
+    $('#preview-hero').onclick = async () => {
+      try {
+        await folio.ready();
+        if (form.isConnected && !modal.open && !form.closest('[hidden]')) previewHero(forPaper(form));
+      } catch {
+        status.textContent = 'Não foi possível abrir a prévia. Tente de novo ou use Imprimir.';
+      }
+    };
+    $('#pdf-hero').onclick = event => exportPDF(event.currentTarget, forPaper(form), status);
+
     function update() {
-      character = Object.fromEntries(new FormData(form));
+      character = currentHero(form);
       character.name = character.name.trim();
       form.elements.name.setCustomValidity(character.name ? '' : 'Digite o nome do personagem.');
       return form.reportValidity();
     }
     form.addEventListener('input', () => {
       form.elements.name.setCustomValidity('');
-      character = Object.fromEntries(new FormData(form));
+      character = currentHero(form);
       dirty = true;
       status.textContent = 'Há alterações para salvar.';
     });
@@ -133,12 +271,15 @@ const library = (() => {
     });
     $('#export-hero').addEventListener('click', () => {
       if (!update()) return;
-      const lines = Object.entries(fields).map(([key, [label]]) => label + '\n' + (character[key] || '—'));
-      download('ficha-de-personagem.txt', 'text/plain;charset=utf-8', ['Bardo de Aluguel', ...lines].join('\n\n'));
+      const values = forPaper(form);
+      const lines = Object.entries(fields).filter(([key]) => key !== 'name' && values[key].trim())
+        .map(([key, [label]]) => label + '\n' + values[key]);
+      const heading = 'Bardo de Aluguel · Ficha de personagem\n' + character.name;
+      download(folio.filename(character.name, 'txt'), 'text/plain;charset=utf-8', [heading, ...lines].join('\n\n'));
     });
-    $('#print-hero').onclick = () => {
-      preparePrint();
-      window.print();
+    $('#print-hero').onclick = async () => {
+      try { await folio.ready(); } catch { /* A versão sem gravuras ainda pode ser impressa. */ }
+      if (form.isConnected && !form.closest('[hidden]') && !modal.open) window.print();
     };
     $('#clear-hero').addEventListener('click', () => {
       openDialog(`<h2 id="dialog-title">Limpar a ficha?</h2>
@@ -258,6 +399,7 @@ const library = (() => {
   const renderers = { guia: guide, ficha: sheet, oficina: workshop, bestiario: bestiary };
   function show(next, focus = false) {
     if (!Object.hasOwn(renderers, next)) return;
+    fieldObserver?.disconnect();
     const turn = chapter !== next && leaf.closest('.near');
     chapter = next;
     $$('.chapters button').forEach(button =>
@@ -304,7 +446,8 @@ const library = (() => {
       if (modal.open) modal.close();
       if (!target.matches('a')) {
         if (data.chapter === 'bestiario') history.replaceState(null, '', '#bestiario/' + creature.region);
-        else if (location.hash.startsWith('#bestiario/')) history.replaceState(null, '', '#biblioteca');
+        else if (data.chapter === 'ficha') history.replaceState(null, '', '#ficha');
+        else if (location.hash.startsWith('#bestiario/') || location.hash === '#ficha') history.replaceState(null, '', '#biblioteca');
       }
       if (target.matches('a[href="#biblioteca"]') && data.chapter === 'guia') {
         step = 0;
