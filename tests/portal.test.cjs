@@ -661,6 +661,163 @@ test('um gesto horizontal troca de arte sem interceptar a rolagem, a borda ou a 
   assert.equal(new URL(page.url()).hash, '#aventura/misterio');
 });
 
+// Mede o reprodutor real, inclusive em WebKit sem AudioContext.
+async function listenToPage(page) {
+  await page.evaluate(() => {
+    window.soundLog = { contexts: [], media: [], requests: [], loops: [] };
+    const { contexts, media, requests, loops } = soundLog;
+    const record = path => requests.push(path.split('/').at(-1).split('.')[0]);
+    const original = window.fetch;
+    window.fetch = function (path, ...args) {
+      if (typeof path === 'string' && path.endsWith('.mp3')) record(path);
+      return original.call(this, path, ...args);
+    };
+    const tag = window.AudioContext ? 'AudioContext' : 'webkitAudioContext';
+    if (window[tag]) {
+      window[tag] = class extends window[tag] {
+        constructor(options) { super(options); contexts.push(this); }
+        createBufferSource() {
+          const node = super.createBufferSource();
+          const start = node.start;
+          node.start = function (...args) {
+            loops.push([this.loop, this.loopEnd - this.loopStart, this.buffer.numberOfChannels]);
+            return start.apply(this, args);
+          };
+          return node;
+        }
+      };
+    }
+    window.Audio = class extends window.Audio {
+      constructor(...args) {
+        super(...args);
+        media.push(this);
+        this.addEventListener('loadedmetadata', () => record(this.currentSrc));
+      }
+    };
+  });
+}
+
+async function played(page, key) {
+  await page.waitForFunction(name => {
+    const toggle = document.querySelector('#sound-toggle');
+    return toggle.getAttribute('aria-pressed') === 'true' && !toggle.hasAttribute('aria-busy') &&
+      soundLog.requests.at(-1) === name && (soundLog.contexts.at(-1)?.state === 'running' ||
+      soundLog.media.at(-1)?.paused === false);
+  }, key);
+}
+
+test('som ambiente só após o toque, independente do movimento e suspenso em segundo plano', async t => {
+  const page = await open(t, '', 390, { hasTouch: true, reducedMotion: 'reduce' });
+  const toggle = page.locator('#sound-toggle');
+  assert.equal(await toggle.getAttribute('aria-pressed'), 'false');
+  assert.equal(await page.evaluate(() => performance.getEntriesByType('resource')
+    .filter(item => item.name.includes('assets/audio/')).length), 0);
+  await listenToPage(page);
+  await toggle.tap();
+  await played(page, 'crepusculo');
+  await page.tap('[data-light=day]');
+  await played(page, 'dia');
+  for (const id of ['taverna', 'aventuras', 'biblioteca', 'eventos', 'sobre']) {
+    await page.goto(site + '#' + id);
+    await played(page, id);
+  }
+  await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
+  await page.waitForFunction(() => soundLog.contexts.at(-1)?.state === 'suspended' || soundLog.media.at(-1)?.paused);
+  await page.evaluate(() => window.dispatchEvent(new Event('pageshow')));
+  await played(page, 'sobre');
+  await toggle.focus();
+  await page.keyboard.press('Space');
+  await page.waitForFunction(() => soundLog.contexts.every(ctx => ctx.state === 'closed') &&
+    soundLog.media.every(player => player.paused));
+  assert.equal(await toggle.getAttribute('aria-pressed'), 'false');
+  await page.goto(site + '#inicio');
+  await page.waitForTimeout(500);
+  assert.deepEqual(await page.evaluate(() => soundLog.requests),
+    ['crepusculo', 'dia', 'taverna', 'aventuras', 'biblioteca', 'eventos', 'sobre']);
+});
+
+test('mapa, aventura e galeria compartilham o som do destino e liberam os controles', async t => {
+  const page = await open(t, '#mapa/mar', 390, { hasTouch: true });
+  await listenToPage(page);
+  const beforeFocus = await page.evaluate(() => scrollY);
+  await page.focus('#sound-toggle');
+  await page.keyboard.press('Enter');
+  await played(page, 'mar');
+  assert(Math.abs((await page.evaluate(() => scrollY)) - beforeFocus) < 2);
+  await page.tap('.pin[data-region="misterio"]');
+  await played(page, 'misterio');
+  await page.click('#destination a[href="#aventura/misterio"]');
+  await page.waitForSelector('.region-bg.ready');
+  await page.tap('#view-landscape');
+  await page.waitForSelector('.folio-stage:not([aria-busy]) img');
+  await page.tap('#art-next');
+  await played(page, 'corte');
+  assert.deepEqual(await page.evaluate(() => soundLog.requests), ['mar', 'misterio', 'corte']);
+  await page.tap('#modal .sound');
+  assert.equal(await page.locator('#sound-toggle').getAttribute('aria-pressed'), 'false');
+  await page.tap('#modal .close');
+  await page.tap('#sound-toggle');
+  await played(page, 'misterio');
+  await page.tap('#topbar .pause');
+  for (const key of ['forja', 'masmorra', 'vale', 'floresta']) {
+    await page.goto(site + '#aventura/' + key);
+    await played(page, key);
+  }
+  const data = await page.evaluate(() => ({
+    loops: soundLog.loops, native: soundLog.media.map(audio => audio.loop),
+  }));
+  assert(data.loops.length || data.native.length);
+  for (const loop of data.loops) assert.deepEqual(loop, [true, 22, 1]);
+  assert(data.native.every(Boolean));
+  await page.tap('#sound-toggle');
+  await page.reload();
+  assert.equal(await page.locator('#sound-toggle').getAttribute('aria-pressed'), 'false');
+});
+
+test('a última escolha vence uma troca rápida, um pedido lento e o botão de silenciar', async t => {
+  const page = await open(t, '#aventura/mar', 375, { hasTouch: true });
+  await listenToPage(page);
+  await page.tap('#sound-toggle');
+  await played(page, 'mar');
+  await page.evaluate(() => {
+    for (let i = 0; i < 3; i++) document.querySelector('#following').click();
+  });
+  await played(page, 'forja');
+  assert.deepEqual(await page.evaluate(() => soundLog.requests), ['mar', 'forja']);
+  const webAudio = await page.evaluate(() => soundLog.contexts.length);
+  if (webAudio) {
+    await page.evaluate(() => {
+      const original = window.fetch;
+      window.fetch = async (...args) => {
+        await new Promise(resolve => { window.releaseAudio = resolve; });
+        return original(...args);
+      };
+    });
+    await page.tap('#following');
+    await page.waitForFunction(() => window.releaseAudio !== undefined);
+  }
+  await page.tap('#sound-toggle');
+  if (webAudio) await page.evaluate(() => window.releaseAudio());
+  await page.waitForTimeout(600);
+  assert.equal(await page.locator('#sound-toggle').getAttribute('aria-pressed'), 'false');
+  assert(await page.evaluate(() => !document.querySelector('#sound-toggle').hasAttribute('aria-busy') &&
+    soundLog.contexts.every(ctx => ctx.state === 'closed') && soundLog.media.every(player => player.paused)));
+});
+
+test('cabeçalho com som e movimento mantém alvos de toque e espaço para a marca', async t => {
+  const page = await open(t, '', 390, { hasTouch: true });
+  for (const width of [320, 354, 360, 375, 390, 391, 404, 405, 412, 426, 430, 459, 460, 667, 950, 951, 1024, 1181, 1440]) {
+    await page.setViewportSize({ width, height: 820 });
+    assert(await page.evaluate(() => {
+      const bounds = selector => document.querySelector(selector).getBoundingClientRect();
+      const sound = bounds('#sound-toggle'), title = bounds('#topbar .brand span');
+      const actions = bounds('#topbar .actions'), nav = bounds('#nav');
+      return sound.width >= 44 && sound.height >= 44 && actions.right <= innerWidth &&
+        actions.left >= title.right + 4 && (!nav.width || (nav.left >= title.right && nav.right <= actions.left));
+    }), 'largura ' + width);
+  }
+});
+
 test('abertura local direta sem servidor', { skip: Boolean(process.env.TEST_URL) }, async t => {
   const file = pathToFileURL(resolve(__dirname, '..', 'index.html')).href;
   const page = await open(t, '', 1280, {}, file);

@@ -61,6 +61,7 @@
       const ticket = ++generation;
       position = (position + items.length + offset) % items.length;
       const item = items[position];
+      if (panorama) stage.dataset.region = item.id;
       const image = new Image();
       image.alt = item.alt;
       image.draggable = false;

@@ -127,8 +127,18 @@ function prepare(section) {
 const preload = new IntersectionObserver(entries => {
   for (const { target, isIntersecting } of entries) {
     if (!isIntersecting) continue;
-    prepare(target);
     preload.unobserve(target);
+    // No celular, a capa ocupa a tela inteira. Só antecipe a pintura seguinte
+    // depois do primeiro deslocamento. Os atalhos preparam o destino na hora.
+    if (mobile.matches && target.id === 'taverna' && !scrollY && target.getBoundingClientRect().top >= innerHeight) {
+      const watchAgain = () => {
+        window.removeEventListener('scroll', watchAgain);
+        window.removeEventListener('resize', watchAgain);
+        preload.observe(target);
+      };
+      window.addEventListener('scroll', watchAgain, { passive: true });
+      window.addEventListener('resize', watchAgain);
+    } else prepare(target);
   }
 }, { rootMargin: '200px 0px' });
 sections.forEach(section => preload.observe(section));
@@ -345,3 +355,229 @@ document.fonts.ready.then(() => {
   }
   syncPosition();
 });
+
+// O áudio só existe depois de um gesto explícito. A navegação continua
+// independente dele, inclusive ao abrir uma aventura diretamente pelo link.
+(() => {
+  const toggle = $('#sound-toggle');
+  const journey = $('#journey');
+  const map = $('#atlas-map');
+  const destination = $('#destination');
+  const names = {
+    crepusculo: 'Vento ao anoitecer', dia: 'Aves da colina', taverna: 'Junto à lareira',
+    aventuras: 'Estrada das caravanas', biblioteca: 'Páginas e chuva',
+    eventos: 'Feira da vila', sobre: 'À mesa do Bardo',
+    floresta: 'Riacho do bosque', mar: 'Mar aberto', misterio: 'Chuva e sino',
+    corte: 'Correntes submersas', forja: 'Fogo e bigorna',
+    masmorra: 'Ecos de pedra', vale: 'Ventos das duas luas',
+  };
+  const url = key => 'assets/audio/' + key + '.mp3';
+  let engine, dialogToggle, target, loaded, pending, debounce;
+  let away = document.hidden;
+
+  function scene() {
+    if (modal.open) {
+      const preview = $('.folio-stage', modal)?.dataset.region;
+      if (preview) return preview;
+    }
+    if (!journey.hidden) return journey.dataset.region;
+    if (activeSection === 'inicio') return hero.classList.contains('day') ? 'dia' : 'crepusculo';
+    if (activeSection === 'aventuras' && !map.hidden) return destination.firstElementChild?.dataset.region || 'aventuras';
+    return activeSection;
+  }
+
+  function indicate(busy = false) {
+    const on = Boolean(engine);
+    for (const button of [toggle, dialogToggle]) {
+      button.setAttribute('aria-pressed', String(on));
+      if (busy) button.setAttribute('aria-busy', 'true');
+      else button.removeAttribute('aria-busy');
+      button.title = !on ? 'Ativar som ambiente' : busy ? 'Carregando o som · Cancelar' :
+        'Desativar som ambiente · ' + names[target];
+      $('use', button).setAttribute('href', on ? '#i-sound' : '#i-muted');
+    }
+  }
+
+  // Um reprodutor para arquivos locais ou navegadores sem Web Audio.
+  function nativePlayer() {
+    const player = new Audio();
+    player.loop = true;
+    player.volume = .62;
+    function stop() {
+      player.pause();
+      player.removeAttribute('src');
+      player.load();
+    }
+    return {
+      async play(key, signal) {
+        // Trocar o src substitui a faixa, mesmo antes do fim da leitura.
+        loaded = null;
+        player.src = url(key);
+        signal.addEventListener('abort', stop, { once: true });
+        try { await player.play(); }
+        finally { signal.removeEventListener('abort', stop); }
+      },
+      sleep() { player.pause(); },
+      resume() { return loaded && loaded === scene() ? player.play() : Promise.resolve(); },
+      stop,
+    };
+  }
+
+  function mixer() {
+    const Context = window.AudioContext || window.webkitAudioContext;
+    if (!Context || (location.protocol === 'file:' && !url('dia').startsWith('data:'))) return nativePlayer();
+    let ctx;
+    try { ctx = new Context({ latencyHint: 'playback', sampleRate: 24000 }); }
+    catch { return nativePlayer(); }
+
+    let current, outgoing;
+    function fade(seconds) {
+      if (!current) return;
+      const { source, gain } = current;
+      // Na troca rápida, no máximo duas paisagens compartilham a saída.
+      if (outgoing) outgoing.stop();
+      outgoing = source;
+      current = null;
+      const now = ctx.currentTime;
+      const level = gain.gain.value;
+      gain.gain.cancelScheduledValues(now);
+      gain.gain.setValueAtTime(level, now);
+      gain.gain.linearRampToValueAtTime(0, now + seconds);
+      source.stop(now + seconds);
+    }
+    return {
+      async play(key, signal) {
+        const res = await fetch(url(key), { signal });
+        if (!res.ok) throw new Error('Som indisponível');
+        const buffer = await ctx.decodeAudioData(await res.arrayBuffer());
+        if (signal.aborted) return;
+        const source = ctx.createBufferSource();
+        const gain = ctx.createGain();
+        source.buffer = buffer;
+        // Os MP3 têm 22 s de ciclo e margens circulares para a demora do codec.
+        source.loop = true;
+        source.loopStart = Math.max(0, (buffer.duration - 22) / 2);
+        source.loopEnd = source.loopStart + 22;
+        source.connect(gain).connect(ctx.destination);
+        source.onended = () => {
+          if (outgoing === source) outgoing = null;
+          source.disconnect();
+          gain.disconnect();
+        };
+        const duration = current ? .78 : .38;
+        fade(duration);
+        gain.gain.setValueAtTime(0, ctx.currentTime);
+        gain.gain.linearRampToValueAtTime(.62, ctx.currentTime + duration);
+        source.start(0, source.loopStart);
+        current = { source, gain };
+      },
+      sleep() { ctx.suspend().catch(() => {}); },
+      resume() { return ctx.resume(); },
+      stop() {
+        // Fecha o contexto após uma saída curta, inclusive fora da aba.
+        if (ctx.state === 'running') fade(.07);
+        setTimeout(() => ctx.close().catch(() => {}), 100);
+      },
+    };
+  }
+
+  function cancelPending() {
+    clearTimeout(debounce);
+    pending?.abort();
+    pending = null;
+  }
+
+  function disable(message) {
+    cancelPending();
+    observer.disconnect();
+    engine?.stop();
+    engine = null;
+    target = loaded = null;
+    indicate();
+    if (message) notify(message);
+  }
+
+  async function load() {
+    const key = target;
+    const task = new AbortController();
+    pending = task;
+    const timeout = setTimeout(() => {
+      if (pending === task) disable('O som demorou para carregar. Toque para tentar de novo.');
+    }, 15000);
+    task.signal.addEventListener('abort', () => clearTimeout(timeout), { once: true });
+    try {
+      await engine.play(key, task.signal);
+      if (pending !== task) return;
+      loaded = key;
+      indicate();
+    } catch {
+      if (pending === task) disable('Não foi possível tocar o som. Toque para tentar de novo.');
+    } finally {
+      clearTimeout(timeout);
+      if (pending === task) pending = null;
+    }
+  }
+
+  function follow(immediate = false) {
+    if (!engine || away) return;
+    const key = scene();
+    if (!immediate && target === key) return;
+    cancelPending();
+    target = key;
+    indicate(loaded !== key);
+    if (loaded === key) return;
+    // Deixe a rolagem ou a navegação pelas setas se estabilizar antes do pedido.
+    if (immediate) load();
+    else debounce = setTimeout(load, 320);
+  }
+
+  // Só mudanças de seção, luz, destino ou gravura podem trocar a faixa.
+  const observer = new MutationObserver(() => follow());
+  function watch() {
+    const attrs = (element, attributeFilter, subtree = false) =>
+      observer.observe(element, { attributes: true, attributeFilter, subtree });
+    attrs($('#nav'), ['aria-current'], true);
+    attrs(hero, ['class']);
+    attrs(journey, ['data-region', 'hidden']);
+    attrs(map, ['hidden']);
+    observer.observe(destination, { childList: true });
+    attrs(modal, ['open', 'data-region'], true);
+  }
+
+  function wake() {
+    const active = engine;
+    active.resume().catch(error => {
+      if (error.name !== 'AbortError' && active === engine && !away) disable('Toque no alto-falante para retomar o som.');
+    });
+    follow(true);
+  }
+  function switchSound() {
+    if (engine) return disable();
+    // O cabeçalho fica inerte em janelas modais. Mantenha o mesmo controle à mão.
+    if (!dialogToggle) {
+      dialogToggle = toggle.cloneNode(true);
+      dialogToggle.removeAttribute('id');
+      dialogToggle.onclick = switchSound;
+      modal.append(dialogToggle);
+    }
+    try {
+      engine = mixer();
+      watch();
+      wake();
+    } catch { disable('Este navegador não conseguiu iniciar o áudio.'); }
+  }
+  toggle.onclick = switchSound;
+
+  function background(hidden) {
+    if (away === hidden) return;
+    away = hidden;
+    if (!engine) return;
+    if (hidden) {
+      cancelPending();
+      engine.sleep();
+    } else wake();
+  }
+  document.addEventListener('visibilitychange', () => background(document.hidden));
+  window.addEventListener('pagehide', () => background(true));
+  window.addEventListener('pageshow', () => background(document.hidden));
+})();

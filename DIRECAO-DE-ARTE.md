@@ -28,6 +28,26 @@ As 38 publicações orientam um único portal. A aplicação diferencia o conte�
 | 24 | Cinco benefícios em blocos numerados. |
 | 33 | A mesa vista de cima abriga a história e a busca nas publicações de 2020 a 2024. Uma marca em tinta identifica o ano selecionado. No celular, livro e vela ficam acima do acervo, e os dados e miniaturas abaixo. |
 
+## Paisagens sonoras
+
+A camada sonora é opcional. Os ambientes foram produzidos com o Sound e editados para o portal. A mistura deixa espaço para a leitura e os sons das cenas são independentes dos controles de movimento.
+
+| Lugar | Sons |
+| --- | --- |
+| Entrada | Aves e vento durante o dia, grilos no crepúsculo |
+| Taverna | Canecas, lenha e conversas ao fundo |
+| Aventuras | Cavalos e rodas na estrada. No mapa, ouve-se o destino marcado |
+| Biblioteca | Chuva nas janelas e o manuseio de páginas |
+| Eventos | Movimento de uma feira ao ar livre |
+| Sobre | Papel, escrita e brasas junto à mesa |
+| O Cervo de Vidro | Riacho, aves e um sino distante |
+| O Farol à Deriva | Ondas e madeira no convés |
+| A Hora Roubada | Chuva nas pedras e a badalada da torre |
+| A Coroa de Sal | Bolhas e correntes sob a água |
+| O Último Martelo | Brasas e pancadas na bigorna |
+| O Portal das Cinzas | Gotas que ecoam na galeria |
+| O Vale das Luas | Vento grave e cristais no desfiladeiro |
+
 ## Cores e materiais
 
 A base é couro `#17130F`, tinta `#2D231B`, pergaminho `#E3D0A0`, papel claro `#F3E7C8`, ouro antigo `#C4A34A` e ouro luminoso `#E9CB72`. Vinho, azul marítimo, verde, violeta, azul de masmorra e cobre identificam os temas. Tons mais escuros da mesma família mantêm a leitura sobre papel.

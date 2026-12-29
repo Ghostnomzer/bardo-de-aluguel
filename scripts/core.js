@@ -29,6 +29,9 @@ function requestArt(scope) {
   });
 }
 
+// Mostre a pintura assim que houver HTML, sem aguardar os outros capítulos.
+if (!location.hash || location.hash === '#inicio') requestArt($('#inicio'));
+
 // O gesto complementa as setas. Reserve as bordas para o navegador, a rolagem
 // para a página e os gestos com dois dedos para a ampliação.
 function swipeArt(surface, enabled, move) {
