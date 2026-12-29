@@ -60,21 +60,135 @@ function escapeText(value) {
   return String(value).replace(/[&<>"']/g, ch => entities[ch]);
 }
 
-function read(key, fallback) {
-  try {
-    return JSON.parse(localStorage.getItem('bardo.' + key)) ?? fallback;
-  } catch {
-    return fallback;
+// Os dados da ficha e da agenda continuam nas chaves originais. Antes de
+// restaurar, guardamos os valores EXATOS para desfazer até uma gravação parcial.
+const records = (() => {
+  const prefix = 'bardo.';
+  const journal = prefix + 'restoring';
+  const supported = ['hero', 'agenda', 'safety'];
+  const seen = new Map();
+  let interrupted = null;
+
+  function put(key, raw) {
+    if (raw == null) localStorage.removeItem(key);
+    else localStorage.setItem(key, raw);
+    if (localStorage.getItem(key) !== raw) throw new Error('Falha ao conferir a gravação.');
   }
+
+  function undo(before) {
+    // Libera espaço antes de repor os valores maiores.
+    const changed = Object.keys(before).filter(k => localStorage.getItem(prefix + k) !== before[k]);
+    const delta = k => (before[k]?.length || 0) - (localStorage.getItem(prefix + k)?.length || 0);
+    for (const k of changed.sort((a, b) => delta(a) - delta(b))) put(prefix + k, before[k]);
+    put(journal, null);
+  }
+
+  try {
+    const pending = JSON.parse(localStorage.getItem(journal));
+    if (pending && typeof pending === 'object' && !Array.isArray(pending) &&
+        Object.keys(pending).every(k => supported.includes(k) && (pending[k] === null || typeof pending[k] === 'string'))) {
+      interrupted = pending;
+      undo(pending);
+      interrupted = null;
+    }
+  } catch { /* Se o navegador bloquear as gravações, leia a versão anterior. */ }
+
+  function get(key, fallback) {
+    try {
+      const raw = interrupted && Object.hasOwn(interrupted, key) ? interrupted[key] : localStorage.getItem(prefix + key);
+      if (supported.includes(key)) seen.set(key, raw);
+      return JSON.parse(raw) ?? fallback;
+    } catch { return fallback; }
+  }
+  function set(key, value) {
+    try {
+      if (supported.includes(key) && (interrupted || localStorage.getItem(journal) != null)) return false;
+      const raw = JSON.stringify(value);
+      put(prefix + key, raw);
+      if (supported.includes(key)) seen.set(key, raw);
+      return true;
+    } catch { return false; }
+  }
+
+  // Não há await entre a última conferência e a conclusão da transação.
+  function restore(next, makeSafety) {
+    const before = {};
+    let started = false;
+    try {
+      if (interrupted || localStorage.getItem(journal) != null) {
+        return 'Há uma restauração interrompida. Libere espaço e recarregue a página.';
+      }
+      if (!Object.keys(next).every(k => k === 'hero' || k === 'agenda')) return 'Seleção de dados inválida.';
+      for (const key of [...Object.keys(next), 'safety']) {
+        const raw = localStorage.getItem(prefix + key);
+        if (!seen.has(key)) {
+          return 'Não foi possível conferir os dados originais. Verifique as permissões do navegador e recarregue a página.';
+        }
+        if (seen.get(key) !== raw) {
+          return 'Os dados mudaram em outra aba. Guarde seu rascunho e recarregue a página antes de restaurar.';
+        }
+        before[key] = raw;
+      }
+      const safety = makeSafety(before);
+      const changes = safety ? { safety, ...next } : next;
+      const raw = Object.fromEntries(Object.entries(changes).map(([key, value]) => [key, JSON.stringify(value)]));
+      put(journal, JSON.stringify(before));
+      started = true;
+      for (const [key, value] of Object.entries(raw)) put(prefix + key, value);
+      put(journal, null);
+      for (const [key, value] of Object.entries(raw)) seen.set(key, value);
+      return '';
+    } catch {
+      if (started) {
+        try { undo(before); }
+        catch {
+          interrupted = before;
+          return 'Gravação interrompida. A cópia anterior está protegida. Libere espaço e recarregue para concluir a recuperação.';
+        }
+      }
+      return 'Não foi possível guardar a cópia de segurança ou concluir a restauração. Os dados anteriores foram mantidos. Confira o espaço e as permissões do navegador.';
+    }
+  }
+  function original(key) {
+    try { return JSON.parse(seen.get(key)); } catch { return null; }
+  }
+  function forgetSafety() {
+    try {
+      if (interrupted || localStorage.getItem(journal) != null ||
+          localStorage.getItem(prefix + 'safety') !== seen.get('safety')) return false;
+      put(prefix + 'safety', null);
+      seen.set('safety', null);
+      return true;
+    } catch { return false; }
+  }
+  return { get, set, restore, original, forgetSafety };
+})();
+const read = records.get;
+const save = records.set;
+
+function calendarDate(value, minYear = 1) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value) || Number(value.slice(0, 4)) < minYear) return false;
+  const day = new Date(value + 'T00:00:00Z');
+  return Number.isFinite(+day) && day.toISOString().slice(0, 10) === value;
 }
 
-function save(key, value) {
-  try {
-    localStorage.setItem('bardo.' + key, JSON.stringify(value));
-    return true;
-  } catch {
-    return false;
+// A escolha vale só para esta edição. Ela não faz parte do registro salvo.
+function privateNotesChoice(form) {
+  const notes = form.elements.notes;
+  const label = $('.share-notes', form);
+  const choice = $('input', label);
+  function reset() {
+    choice.checked = false;
+    label.hidden = !notes.value.trim();
   }
+  notes.addEventListener('input', reset);
+  reset();
+  return choice;
+}
+
+function backupButton() {
+  return '<button type="button" class="backup-open" data-backup aria-haspopup="dialog">' +
+    icon('book') + '<span>Backup e restauração</span><small>JSON</small>' + icon('right') + '</button>';
 }
 
 function download(file, type, body) {

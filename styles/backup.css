@@ -1,0 +1,105 @@
+/* Marcador de página comum à ficha e ao calendário. */
+.backup-open {
+  display: flex; align-items: center; gap: .55rem; text-align: left; width: 100%;
+  margin-top: 1.1rem; padding: .72rem .65rem; min-height: 48px;
+  font-size: 1.08rem; font-weight: 650; line-height: 1.22; color: var(--trim);
+  border-block: 1px solid #71442770;
+  background: linear-gradient(90deg,#9b653314,#ffefc76b 44%,#ae855023);
+}
+.backup-open .icon { width: 1.18em; flex-shrink: 0 }
+.backup-open .icon:last-child { width: .92em }
+.backup-open small {
+  font: 700 .76rem var(--title); letter-spacing: .07em; border: 1px solid currentColor;
+  margin-left: auto; padding: .14rem .35rem; border-radius: 2px;
+}
+.leaf .backup-open { width: calc(100% - .95rem) }
+.backup-open:hover, .backup-open:focus-visible { background-color: #ffefbf }
+#modal:has(#backup-panel) { width: min(610px, calc(100% - 24px)) }
+#modal:has(#backup-panel) .dialog-page { padding-block: 3.7rem 3rem }
+#modal:has(#backup-panel, #event-form) #modal-content { scroll-padding-block: 3.8rem 1rem }
+#backup-panel { --trim: #672c24; font-size: 1.08rem; line-height: 1.38; overflow-wrap: anywhere }
+#backup-panel h2 { font-size: clamp(1.36rem, 4.5vw, 1.9rem); margin: .3rem auto .48rem }
+#backup-panel h3, .backup-group legend { color: var(--trim); font: 700 1.13rem/1.3 var(--title); padding: 0 }
+#backup-panel h3 { margin: 0 0 .55rem }
+.register-rule {
+  display: flex; align-items: center; justify-content: center; gap: .65rem;
+  color: #76461c; margin: 0 auto 1.15rem; width: min(250px, 78%);
+}
+.register-rule::before, .register-rule::after {
+  content: ""; height: 4px; flex: 1; border-block: 1px solid #92592495;
+  mask-image: linear-gradient(90deg, transparent, black);
+}
+.register-rule::after { transform: rotate(180deg) }
+.backup-group { min-width: 0; border: none; padding: .3rem 0 0 }
+.backup-choice, .share-notes {
+  cursor: pointer; display: flex; align-items: center; gap: .7rem; min-height: 44px;
+  font-size: 1.1rem; line-height: 1.24; font-weight: 650; padding: .52rem .2rem;
+  border-bottom: 1px solid #87562c50; overflow-wrap: anywhere;
+}
+.backup-choice input, .share-notes input {
+  flex: 0 0 auto; width: 20px; height: 20px; min-height: 0; padding: 0;
+  margin: 0; accent-color: #712b23; cursor: pointer;
+}
+.backup-choice span, .share-notes span { min-width: 0 }
+.backup-choice small, .backup-events small { display: block; font-size: .98rem; font-weight: 500; color: #503a23 }
+.backup-notes, .share-notes { border: none; font-weight: 550; font-size: 1.03rem }
+#backup-panel .privacy, .zone-hint { margin: .5rem 0 .95rem; font-size: 1rem; line-height: 1.36; color: #513523; text-wrap: pretty }
+#backup-panel button:not(.btn) { font-size: 1.06rem; min-height: 44px; text-align: left }
+#backup-panel .btn, .restore-file { min-height: 48px; padding: .7rem 1.1rem; font-size: 1.02rem }
+#backup-panel button:disabled { opacity: .58; cursor: not-allowed }
+.restore-group, .recovery { border-top: 3px double #91613797; margin-top: 1.3rem; padding-top: 1.12rem }
+.restore-file {
+  margin-top: .85rem; display: inline-flex; gap: .62rem; justify-content: center; align-items: center;
+  color: #5a271d; font-weight: 700; background: #fff0ca73; border: 1px solid #803e25;
+  box-shadow: inset 0 0 0 3px #ead4a6, inset 0 0 0 4px #b592568c;
+}
+.restore-file:hover { background: #ffedbb }
+.restore-file .icon { flex-shrink: 0 }
+.recovery .text-link { display: flex; text-align: left; gap: .5rem }
+#backup-panel .forget-copy { font-size: 1rem; margin-top: .3rem; color: #77211c; font-weight: 600 }
+.backup-origin { font-size: .98rem; color: #5d3a2b; margin-bottom: .9rem; text-align: center }
+.backup-more, .backup-private { color: #452216 }
+.backup-more summary, .backup-private summary {
+  font-weight: 650; color: #65281e; padding: .6rem .14rem; font-size: 1.04rem; min-height: 44px;
+}
+.backup-more dl, .backup-events li { padding: .48rem .72rem; border-left: 2px solid #91572e; background: #ad74471a }
+.backup-more dl > div { margin: .42rem 0 }
+.backup-more dt { font-weight: 700; color: #65311d; font-size: .98rem }
+.backup-more dd, .backup-private p, .invited-notes { white-space: pre-wrap; overflow-wrap: anywhere }
+.backup-private p { margin-bottom: .6rem }
+.backup-events ol { list-style: none; margin: 0; padding: 0 }
+.backup-events li { margin-top: .5rem; line-height: 1.32 }
+.backup-pager { display: flex; align-items: center; justify-content: center; gap: .8rem; margin-top: .45rem }
+.backup-pager button { display: grid; place-items: center; color: var(--trim); width: 44px }
+.backup-impact { font-size: 1rem; padding-block: .8rem .3rem }
+.backup-impact.will-replace {
+  border-block: 1px solid #7a321a80; margin: .85rem 0 .55rem; color: #4b1d16;
+  background: #ab45260e; padding: .8rem .72rem;
+}
+.backup-impact ul { margin: .35rem 0; padding-left: 1.2rem }
+.backup-impact p + p { margin-top: .42rem }
+.confirm-replace { font-size: 1.04rem; border: 0 }
+#backup-panel .form-actions { margin-top: .9rem; gap: .8rem 1.4rem }
+#change-file { margin-top: .2rem }
+.backup-message:not(:empty), .backup-error:not(:empty) {
+  margin: .9rem 0 .3rem; font-size: 1.04rem; font-weight: 600; border-left: 3px solid currentColor;
+  padding-left: .7rem; color: #1e492c;
+}
+.backup-error:not(:empty), .zone-hint.invalid-time { color: #7e1b12 }
+#event-form .zone-hint { margin: -.45rem 0 0 }
+#event-form select { text-overflow: ellipsis; min-height: 44px; padding-right: 1.3rem }
+#event-form .share-notes, #character .share-notes { margin-top: .52rem }
+#character .share-notes input { border: revert; background: revert }
+#event-form .privacy { margin-top: .55rem }
+.letter .invited-notes { margin-top: .8rem; padding-top: .7rem; border-top: 1px solid #ffe2a176; text-align: left }
+@media(max-width: 760px) {
+  #modal:has(#backup-panel) .dialog-page { padding-inline: 1.45rem }
+  #backup-panel .btn, .restore-file { width: 100% }
+  #backup-panel .form-actions { justify-content: space-between; row-gap: .25rem }
+  .backup-choice { font-size: 1.05rem }
+}
+@media(max-width: 400px) {
+  .backup-open { font-size: 1rem; gap: .38rem; padding-inline: .25rem }
+  .backup-open small { font-size: .68rem; padding: .08rem .2rem }
+  #backup-panel .restore-file { font-size: 1rem; padding-inline: .45rem }
+}
